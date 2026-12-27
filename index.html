@@ -940,7 +940,16 @@ $('#dAsk').addEventListener('close', () => { const r = askR; askR = null; r?.($(
 const sheet = (t, html) => { $('#gT').textContent = t; $('#gB').innerHTML = html; const g = $('#dlg'); if (!g.open) g.showModal(); $('#gB').scrollTop = 0; };
 const TABS = { write: ['작성', 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3'], view: ['미리보기·저장', 'M6 3.500h12v17H6zM9 7h6v5H9zM9 15.500h6'], set: ['설정', 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.400a2.600 2.600 0 1 0 .01 0zM8 14.400a2.600 2.600 0 1 0 .01 0z'] };
 const drawNav = () => { $('#nav').innerHTML = Object.entries(TABS).map(([k, v]) => `<button data-a="tab" data-v="${k}"${k === tab ? ' aria-current="page"' : ''}>${svg(v[1])}${v[0]}</button>`).join(''); };
-function setTab(t) { const y = t !== tab; tab = document.body.dataset.tab = t; drawNav(); if (t === 'view') drawOut(); if (t === 'write') { drawPics(); drawText(); } if (t === 'set') drawSet(); if (y) scrollTo(0, 0); }
+/* 탭별 스크롤 위치. sheet는 휴대폰에서 따로 스크롤되는 미리보기 상자 */
+const tabScroll = { write: 0, view: 0, set: 0, sheet: 0 };
+let scrollWait = 0; // 복원을 기다리는 동안에는 아직 옛 위치이므로 저장하지 않음
+const jump = y => { try { scrollTo({ top: y, behavior: 'instant' }); } catch { scrollTo(0, y); } };
+function resetScroll() { cancelAnimationFrame(scrollWait); scrollWait = 0; for (const k in tabScroll) tabScroll[k] = 0; $('#sheet').scrollTop = $('#pView').scrollTop = 0; jump(0); } // 새 초안을 만들거나 다른 초안을 열 때
+function setTab(t) {
+  const moved = t !== tab; if (moved && !scrollWait) { tabScroll[tab] = scrollY; if (tab === 'view') tabScroll.sheet = $('#sheet').scrollTop; }
+  tab = document.body.dataset.tab = t; drawNav(); if (t === 'view') drawOut(); if (t === 'write') { drawPics(); drawText(); } if (t === 'set') drawSet(); if (!moved) return;
+  cancelAnimationFrame(scrollWait); scrollWait = requestAnimationFrame(() => { scrollWait = 0; jump(tabScroll[t]); if (t === 'view') $('#sheet').scrollTop = tabScroll.sheet; }); // 새 탭의 높이가 계산된 뒤 복원
+}
 const inp = (l, k, ph = '', c = '') => `<label class="${c}"><span class="lab">${l}</span><input class="in" id="f_${k}" data-f="${k}" value="${esc(d.f[k])}" placeholder="${esc(ph)}" autocomplete="off"></label>`;
 const area = (l, k, ph = '') => `<label class="w"><span class="lab">${l}</span><textarea class="in" id="f_${k}" data-f="${k}" placeholder="${esc(ph)}">${esc(d.f[k])}</textarea></label>`;
 function drawWrite() {
@@ -999,7 +1008,7 @@ function compPanel() {
   <div class="btns f" style="margin-top:10px"><button class="btn" data-a="refine" style="flex-basis:100%"${compBusy ? ' disabled' : ''}>${compBusy ? '다듬는 중이에요…' : 'AI로 자연스럽게 다듬기 (선택)'}</button>${un ? '<button class="btn" data-a="undoC">되돌리기</button>' : ''}</div>${compErr === 'nokey' ? `<div style="margin-top:8px">${keyNote('AI로 다듬으려면 Gemini API 키가 필요해요. 키가 없어도 문구 조합은 모두 쓸 수 있어요.')}</div>` : compErr ? `<p class="note err" role="status" style="margin-top:8px">${esc(compErr)}</p>` : ''}</section>`;
 }
 const cnt = v => { const w = nameWarn(v); return `<span class="${w ? 'over' : 'sub'}">${v.length}/${NAME_MAX}자${w ? ' · ' + w : ''}</span>`; };
-function open_(x) { if (!sess) return; if (d !== x) { shotMsg = ''; compErr = toneMsg = ''; } d = x; S.cur = x.id; saveSet(); drawWrite(); drawOut(); later(); }
+function open_(x) { if (!sess) return; if (d !== x) { resetScroll(); shotMsg = ''; compErr = toneMsg = ''; } d = x; S.cur = x.id; saveSet(); drawWrite(); drawOut(); later(); }
 async function switchTo(x, isNew) { await flush(); if (isNew) { drafts.push(x); await put('drafts', x); } open_(x); }
 
 /* ── 대화상자 ── */
@@ -1051,15 +1060,15 @@ async function copy(t, msg = '복사했어요.', ms) { try { await navigator.cli
 const opt = (k, v) => { d[k] = v; drawOut(); touch(); }, sopt = (k, v) => { S[k] = v; saveSet(); drawOut(); };
 const A = {
   tab: e => setTab(e.v), close: () => $('#dlg').close(), importLog: logSheet, llUse: e => llUse(+e.i), pick: () => $('#fileP').click(), photo: e => photoSheet(+e.i), import: importSheet, lmLoad: e => lmLoad(e.v), lmUse: e => lmUse(+e.i),
-  newDraft: async () => { if (!isEmpty(d)) await switchTo(newDraft(), true); setTab('write'); scrollTo(0, 0); toast('새 초안을 열었어요.'); },
-  open: async e => { const x = drafts.find(x => x.id === e.id); if (x && x !== d) await switchTo(x); setTab('write'); scrollTo(0, 0); },
+  newDraft: async () => { if (!isEmpty(d)) await switchTo(newDraft(), true); setTab('write'); resetScroll(); toast('새 초안을 열었어요.'); },
+  open: async e => { const x = drafts.find(x => x.id === e.id); if (x && x !== d) await switchTo(x); setTab('write'); resetScroll(); },
   dup: async e => { await flush(); const x = drafts.find(x => x.id === e.id), n = newDraft({ ...structuredClone(x), id: uid('d_'), createdAt: Date.now(), updatedAt: Date.now() }); if (str(n.f.name)) n.f.name += ' 복사본'; drafts.push(n); await put('drafts', n); drawText(); toast('초안을 복제했어요.'); },
   delDraft: async e => { const x = drafts.find(x => x.id === e.id); if (!await ask('초안을 삭제할까요?', `<p>‘${esc(title(x))}’ 초안과 여기에만 쓰인 사진을 지워요. 되돌릴 수 없어요.</p>`, '삭제', true)) return; await flush(); if (x === d) { const o = drafts.filter(y => y !== x).sort((a, b) => b.updatedAt - a.updatedAt)[0]; await switchTo(o || newDraft(), !o); } await rmDraft(x.id); drawText(); toast('삭제했어요.'); },
   cp: e => { d.f.copy = ''; d.copyG = false; d.cp = +e.v < 0 ? -1 : 0; d.hg = heroes(d)[+e.v]?.g || ''; touch(); }, reCopy: () => { d.cs++; d.hg = ''; d.f.copy = ''; d.copyG = false; if (d.cp < 0) d.cp = 0; touch(); }, tone: e => setTone(e.v),
   compose: () => { snapC(); toneMsg = ''; composeLocal(true); afterC(); }, shuffle: () => { snapC(); d.ph++; d.cs++; d.hg = ''; toneMsg = composeLocal(false) ? KEPT : ''; afterC(); }, refine,
   undoC: () => { const u = undoC; undoC = null; d.points = u.points; d.body = u.body; d.bodyG = u.bodyG; d.f.copy = u.copy; d.copyG = u.copyG; d.cs = u.cs; d.ph = u.ph; d.hg = u.hg; d.cp = u.cp; toneMsg = ''; refill(d); afterC(); toast('이전 문구로 되돌렸어요.'); },
   logoPick: () => $('#fileL').click(), logoDel: async () => { if (!await ask('로고를 삭제할까요?', '<p>대표 사진 위에 브랜드명이 텍스트로 들어가요.</p>', '삭제', true)) return; await rmLogo(); drawSet(); later(); toast('텍스트로 되돌렸어요.'); },
-  goKey: () => { $('#dlg').close(); setTab('set'); $('#aiK').focus(); }, eye: (e, ev, el) => { const i = $('#' + e.v), on = i.type === 'password'; i.type = on ? 'text' : 'password'; el.textContent = on ? '숨기기' : '보기'; el.setAttribute('aria-pressed', on); },
+  goKey: () => { $('#dlg').close(); tabScroll.set = 0; setTab('set'); $('#aiK').focus(); }, eye: (e, ev, el) => { const i = $('#' + e.v), on = i.type === 'password'; i.type = on ? 'text' : 'password'; el.textContent = on ? '숨기기' : '보기'; el.setAttribute('aria-pressed', on); },
   aiTest: async (e, ev, el) => { const key = str($('#aiK').value), base = $('#aiB').value; if (!key) { setMsg.ai = ['키를 먼저 입력해 주세요.', 1]; return drawSet(); } el.disabled = true; el.textContent = '확인 중…'; try { const L = await aiModels(key, base); setMsg.ai = ['연결됐어요. 쓸 수 있는 모델을 목록에 넣었어요.' + (key === AI.key ? '' : ' 저장을 눌러야 키가 저장돼요.')]; AI.lists = L; if (AI.key) saveAI(); for (const [k, id] of [['text', '#aiT']]) if (L[k].length && !L[k].includes($(id).value)) setMsg.ai = [`연결됐어요. 다만 지금 고른 모델(${$(id).value})이 목록에 없으니 다른 모델을 골라 저장해 주세요.`, 1]; } catch (x) { setMsg.ai = [x.message, 1]; } const v = ['#aiT', '#aiB'].map(i => $(i).value); drawSet(); $('#aiK').value = key; ['#aiT', '#aiB'].forEach((i, n) => { $(i).value = v[n]; }); },
   aiDel: async () => { if (!await ask('API 키를 삭제할까요?', '<p>이 브라우저에 저장한 키를 지워요. Google에 만든 키는 그대로 남아요.</p>', '삭제', true)) return; localStorage.removeItem(K_AI); AI = { ...AI0 }; setMsg.ai = ['키를 삭제했어요.']; drawSet(); },
   from: e => { d.from = e.id; touch(); drawShots(); }, life: e => { if (lifeSel.has(e.v)) lifeSel.delete(e.v); else { if (picked().length >= LIFE_MAX) throw Error(`한 번에 ${LIFE_MAX}컷까지 고를 수 있어요.`); lifeSel.add(e.v); } drawShots(); },

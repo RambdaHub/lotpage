@@ -8,6 +8,15 @@
 2. Settings → Pages → Deploy from a branch → `main` / `(root)`
 3. 아이폰: Safari로 주소를 열고 공유 → 홈 화면에 추가. PC: 크롬이나 엣지로 주소를 엽니다.
 
+## 로그인
+
+- 랏로그와 같은 Supabase 계정으로 로그인해야 앱이 열립니다. 로그인 전에는 초안 저장소를 열지 않고, 화면·AI·서버 조회도 쓸 수 없습니다. 회원가입 기능은 없습니다.
+- 세션은 supabase-js 기본 방식으로 브라우저에 저장되어 새로고침해도 유지됩니다. 같은 브라우저에서는 랏로그와 세션을 함께 쓰므로 한쪽에서 로그인·로그아웃하면 다른 쪽에도 적용됩니다.
+- 로그아웃은 설정 탭에 있습니다. 화면을 가리고 쓰던 초안을 저장한 뒤 새로고침해 메모리를 비웁니다. 초안과 AI 키는 이 기기에 남습니다.
+- 코드에는 Project URL과 공개용 publishable 키만 있습니다(랏로그와 같은 값). `secret`·`service_role` 키는 절대 넣지 마세요.
+- 로그인 화면은 앱 화면을 잠그는 장치입니다. 기기에 저장된 초안을 암호화하지는 않습니다. 서버 데이터는 RLS가 보호합니다.
+- 오프라인: 한 번 온라인으로 연 뒤 로그인 유효 시간 안이면 열립니다. 시간이 지났으면 인터넷에 연결해야 합니다.
+
 ## 저장
 
 - 초안과 사진은 이 브라우저의 IndexedDB(`lotpage`)에만 자동 저장됩니다. 기기 사이 동기화는 없으니 설정의 백업 파일로 옮기세요.
@@ -18,7 +27,7 @@
 
 ## AI 기능 (Gemini API 키를 직접 넣었을 때만)
 
-- 키는 설정 탭에서 직접 입력합니다. 코드에는 어떤 키도 없습니다. `localStorage`(`lotpage:ai`)에만 저장하고 백업에 넣지 않으며, `x-goog-api-key` 헤더로 `googleapis.com` 주소에만 보냅니다.
+- 키는 설정 탭에서 직접 입력합니다. 코드에는 AI 키가 없습니다. `localStorage`(`lotpage:ai`)에만 저장하고 백업에 넣지 않으며, `x-goog-api-key` 헤더로 `googleapis.com` 주소에만 보냅니다.
 - Interactions API(`/v1beta/interactions`)를 `store: false`로 호출합니다. 기본 모델은 문구 `gemini-3.8-flash`, 이미지 `gemini-nano-banana-2.1`이고, 연결 테스트를 하면 계정에서 쓸 수 있는 모델을 고를 수 있습니다.
 - 상세페이지 문구 조합은 `google_search` 도구를 켜고 요청합니다. 검색을 쓸 수 없는 키면 검색 없이, AI가 실패하면 카테고리별 기본 문구로 이어 갑니다.
 - 스튜디오·무드 컷은 AI로 만들고, 키가 없거나 실패하면 기기에서 색감과 구도만 보정합니다. 디테일 확대 컷은 항상 기기에서 만듭니다.
@@ -27,8 +36,7 @@
 
 - 서버: `lotmaker_goods`, `lotmaker_runs`, `lotmaker_recipes`, `lotmaker_materials`와 `lotmaker-photos` 버킷을 `GET`으로만 읽습니다. 랏메이커에서 먼저 **클라우드에 올리기**를 해야 보입니다.
 - 같은 브라우저: 랏메이커의 IndexedDB를 읽습니다. 기록이 있을 때만 버튼이 나옵니다.
-- 모든 서버 요청은 `sbSend` 한 곳을 지나고, 로그인·로그아웃 말고는 `GET`이 아닌 요청을 보내기 전에 막습니다. 이것은 앱의 제한이며, 계정 자체의 권한(RLS)은 바꾸지 않습니다.
-- Project URL과 키는 코드에 없습니다. 설정에서 넣은 값과 로그인 토큰은 `localStorage`(`lotpage:supabase`)에만 두고 백업에 넣지 않습니다. 다른 랏 앱에 저장된 키를 가져와 미리 채우지 않습니다.
+- 모든 서버 요청은 `guardFetch` 한 곳을 지납니다. 표와 사진은 로그인한 계정의 `GET`만 통과하고, 쓰기와 비로그인 요청은 보내기 전에 막습니다. 이것은 앱의 제한이며, 계정 자체의 권한(RLS)은 바꾸지 않습니다.
 - 랏로그 사진: `lotlog_orders`와 `thumbnails` 버킷을 `GET`으로만 읽습니다.
 - 랏프라이스 판매가를 더 읽으려면 `SRC`에 불러오기 함수를 추가하면 됩니다.
 
@@ -38,4 +46,4 @@
 
 ## 테스트
 
-`python3 tests/test.py` (playwright, pillow 필요). 실제 Supabase에는 접속하지 않습니다.
+`python3 tests/test.py` (playwright, pillow 필요). 실제 Supabase에는 접속하지 않고, 로그인 라이브러리는 `tests/stub_supabase.js`로 흉내 냅니다.

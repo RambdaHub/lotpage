@@ -83,6 +83,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#121
 .life{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.life button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;text-align:left;min-height:64px;display:grid;align-content:center;gap:2px}.life button span{font-size:13px;color:var(--sub)}.life button[aria-pressed=true]{background:var(--warn-bg);border-color:#E3B800;box-shadow:inset 0 0 0 1px #E3B800}
 .shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-items:start}.sh{border:1px solid var(--line);border-radius:10px;overflow:hidden}.sh .im{aspect-ratio:3/4;position:relative;background:#E4E9E9}.sh .im>span{position:absolute;left:6px;top:6px;max-width:calc(100% - 56px);background:#fff;border-radius:5px;font-size:12px;font-weight:700;padding:1px 6px}
 .sh>button{display:block;width:100%;border:0;border-top:1px solid var(--line);background:#fff;min-height:44px;font-weight:600;font-size:14px;padding:0 4px}.sh>button[aria-pressed=true]{background:var(--ink);color:#fff}.sh .dx,.sh .re{position:absolute;border:1px solid var(--line);background:#fff;border-radius:9px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px;font-weight:600;font-size:14px}.sh .dx{right:6px;top:6px;width:44px}.sh .re{right:6px;bottom:6px;padding:0 10px}.sh .re svg{width:17px;height:17px}.sh :disabled{opacity:.45}.sh.wait .im{display:grid;place-items:center;color:var(--sub);font-size:14px}
+.logo{border:1px solid var(--line);border-radius:10px;background:var(--sunk);padding:16px;margin-bottom:6px}.logo img{display:block;max-width:100%;height:60px;object-fit:contain;margin:auto}
 .edc{display:block;max-width:100%;max-height:42dvh;margin:0 auto;border-radius:9px;cursor:crosshair}.sl{display:grid;grid-template-columns:52px minmax(0,1fr) 34px;gap:10px;align-items:center;min-height:40px}.sl input{width:100%;accent-color:var(--ink)}.sl output{text-align:right}
 .op{display:grid;gap:6px}.op button{border:1px solid var(--line);background:#fff;border-radius:9px;min-height:46px;padding:8px 12px;text-align:left;font-weight:600}.op button[aria-pressed=true]{background:var(--warn-bg);border-color:#E3B800}
 .pt.two{grid-template-columns:minmax(0,1fr)}.tone{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:3px;background:#DCE2E2;border-radius:10px;padding:3px}.tone button{border:0;background:none;border-radius:8px;min-height:44px;padding:4px 8px;font-weight:600;color:#48535A}.tone button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px #0002}.fo{position:relative;display:block;width:fit-content;margin:0 auto 12px;border:0;padding:0;background:none;touch-action:manipulation}.fo img{display:block;max-width:100%;max-height:44dvh;border-radius:9px}.fo i{position:absolute;width:30px;height:30px;margin:-15px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #0008;pointer-events:none}
@@ -118,7 +119,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#121
 </main>
 <dialog id="dlg" aria-labelledby="gT"><div class="dh"><h2 id="gT"></h2><button class="btn ic" data-a="close" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="db" id="gB"></div></dialog>
 <dialog id="dAsk" aria-labelledby="aT"><div class="dh"><h2 id="aT"></h2></div><div class="db" id="aB"></div><div class="df"><button class="btn" data-ask="0">취소</button><button class="btn p" data-ask="1" id="aY"></button></div></dialog>
-<input type="file" id="fileP" accept="image/*" multiple hidden><input type="file" id="fileJ" accept=".json,application/json" hidden>
+<input type="file" id="fileP" accept="image/*" multiple hidden><input type="file" id="fileL" accept="image/png,image/svg+xml,image/jpeg,image/webp" hidden><input type="file" id="fileJ" accept=".json,application/json" hidden>
 <div class="toast" id="toast" role="status" popover="manual"></div>
 <script>
 'use strict';
@@ -176,7 +177,7 @@ const THEME = {
 };
 const SHIP0 = '결제를 확인한 뒤 주문 순서대로 준비해 보내 드려요. 택배사 사정에 따라 도착일이 달라질 수 있어요.';
 const EXCH0 = '받은 날부터 7일 안에 교환이나 반품을 신청할 수 있어요.\n단순 변심이면 왕복 배송비는 구매자가 부담해요.\n상품에 문제가 있거나 다른 상품이 왔다면 판매자가 배송비를 부담해요.\n사용했거나 훼손된 상품은 교환과 반품이 어려워요.';
-const SET0 = { id: 'settings', brand: 'LITTLELOT', ship: SHIP0, exch: EXCH0, fmt: 'jpg', scale: 1, cur: '', backupAt: 0 };
+const SET0 = { id: 'settings', brand: 'LITTLELOT', ship: SHIP0, exch: EXCH0, logoH: 60, fmt: 'jpg', scale: 1, cur: '', backupAt: 0 };
 
 /* ════ 2. 저장소 (IndexedDB) ════ */
 let db, S = { ...SET0 }, drafts = [], d = null, tab = 'write';
@@ -233,6 +234,20 @@ async function addPhoto(blob, keep) { // 2000px 이하 JPEG로 바꿔 이 기기
     c.width = c.height = 0; return { id, x: .5, y: .5, cap: '' };
   } finally { URL.revokeObjectURL(u); }
 }
+/* 브랜드 로고: 투명 여백을 잘라 낸 PNG로 바꿔 kv 저장소에 하나만 보관하고 모든 초안에 함께 씀 */
+let logoIm = null, logoUrl = '';
+async function setLogo(data) { if (logoUrl) URL.revokeObjectURL(logoUrl); logoIm = null; logoUrl = ''; if (!data) return; const u = URL.createObjectURL(new Blob([data], { type: 'image/png' })); try { logoIm = await loadImg(u); logoUrl = u; } catch { URL.revokeObjectURL(u); } }
+async function saveLogo(file) {
+  if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)) throw Error('로고는 PNG, SVG, JPG 파일로 넣어 주세요.'); if (file.size > 10485760) throw Error('로고 파일이 너무 커요. 10MB 이하로 넣어 주세요.');
+  const u = URL.createObjectURL(file), sv = file.type === 'image/svg+xml'; let blob;
+  try {
+    const i = await loadImg(u), iw = i.naturalWidth || 600, ih = i.naturalHeight || 200, k = sv ? 1200 / Math.max(iw, ih) : Math.min(1, 1200 / Math.max(iw, ih)), c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = Math.max(1, Math.round(iw * k)); c.height = Math.max(1, Math.round(ih * k)); g.drawImage(i, 0, 0, c.width, c.height);
+    const p = g.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (p[(y * c.width + x) * 4 + 3] > 8) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    if (x1 < 0) throw Error('로고에 보이는 부분이 없어요. 다른 파일을 골라 주세요.'); const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext('2d').drawImage(c, -x0, -y0); blob = await toBlob(o, 'image/png');
+  } catch (e) { throw /[가-힣]/.test(e.message) && !/JPG나 PNG/.test(e.message) ? e : Error('이 로고는 열 수 없어요. PNG로 저장해 다시 넣어 주세요.'); } finally { URL.revokeObjectURL(u); }
+  const data = await blob.arrayBuffer(); await put('kv', { id: 'logo', data }); await setLogo(data);
+}
+async function rmLogo() { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete('logo'); await done(tx); await setLogo(null); }
 async function addFiles(files) {
   const D = d, room = MAXP - D.photos.length, L = [...files].filter(f => /^image\//.test(f.type) || /\.hei[cf]$/i.test(f.name)); if (!L.length) return toast('사진 파일을 골라 주세요.', 1); let bad = 0;
   for (const f of L.slice(0, room)) try { D.photos.push(await addPhoto(f)); } catch (e) { bad++; if (/저장 공간/.test(e.message)) throw e; }
@@ -287,10 +302,11 @@ async function build(x) { // 켜진 블록을 순서대로 섹션으로 만듦
   const ratio = (o, w) => x.crop ? w : Math.round(Math.min(Math.max(w * o.im.naturalHeight / o.im.naturalWidth, w * .56), w * 1.5));
   const K = {
     hero() {
-      const s = new Sec('hero', T.bg, 0), o = ph[0], copy = heroCopy(x), name = str(f.name), b = str(S.brand); if (!o && !copy && !name) return; s.gap(76);
-      if (b) s.text(b, { s: 30, w: 700, c: T.ac, al: 'center', track: 7 }).gap(26);
-      if (copy || name) s.text(copy || name, { s: 62, w: 800, c: T.ink, al: 'center', lh: 1.28 }); if (copy && name) s.gap(20).text(name, { s: 34, w: 400, c: T.sub, al: 'center' });
-      s.gap(60); if (o) { const h = ratio(o, W); s.photo(o.im, o.p, 0, s.y, W, h); s.gap(h); if (o.p.cap) s.gap(20).text(o.p.cap, { s: 28, c: T.sub, al: 'center' }).gap(28); } return s;
+      const s = new Sec('hero', T.bg, 0), o = ph[0], copy = heroCopy(x), name = str(f.name), b = str(S.brand); if (!o && !copy && !name) return; s.gap(104); // 맨 위 여백 (860px 기준)
+      if (logoIm) { const k = Math.min(S.logoH / logoIm.naturalHeight, 600 / logoIm.naturalWidth), w = logoIm.naturalWidth * k, h = logoIm.naturalHeight * k, y = s.y, im = logoIm; s.op(g => { g.imageSmoothingQuality = 'high'; g.drawImage(im, (W - w) / 2, y, w, h); }); s.gap(h + 44); } // 로고: 비율을 지켜 가운데에
+      else if (b) s.text(b, { s: 30, w: 700, c: T.ac, al: 'center', track: 7 }).gap(36);
+      if (copy || name) s.text(copy || name, { s: 62, w: 800, c: T.ink, al: 'center', lh: 1.28 }); if (copy && name) s.gap(24).text(name, { s: 34, w: 400, c: T.sub, al: 'center' });
+      s.gap(68); if (o) { const h = ratio(o, W); s.photo(o.im, o.p, 0, s.y, W, h); s.gap(h); if (o.p.cap) s.gap(20).text(o.p.cap, { s: 28, c: T.sub, al: 'center' }).gap(28); } return s;
     },
     point() {
       const L = x.points.filter(p => p.t || p.d); if (!L.length) return; const s = new Sec('point', T.alt); head(s, H.point);
@@ -358,7 +374,7 @@ async function exportImg(split) {
 }
 const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
 async function backup() {
-  await flush(); const { id, cur, backupAt, ...set } = S, parts = [JSON.stringify({ app: 'lotpage', version: 1, exportedAt: Date.now(), settings: set, drafts }).slice(0, -1) + ',"photos":[']; let n = 0;
+  await flush(); const { id, cur, backupAt, ...set } = S, parts = [JSON.stringify({ app: 'lotpage', version: 1, exportedAt: Date.now(), settings: set, drafts }).slice(0, -1) + ',"photos":[']; let n = 0; const lg = await get('kv', 'logo'); if (lg) parts[0] = parts[0].replace(/,"photos":\[$/, () => `,"logo":"${b64(lg.data)}","photos":[`);
   for (const i of new Set(drafts.flatMap(idsOf))) { const p = await get('photos', i); if (p) parts.push((n++ ? ',' : '') + JSON.stringify({ id: i, data: b64(p.data) })); } parts.push(']}');
   if (await saveFiles([{ name: `lotpage-backup-${day()}.json`, blob: new Blob(parts, { type: 'application/json' }) }])) { S.backupAt = Date.now(); saveSet(); if (tab === 'set') drawSet(); toast('백업 파일을 저장했어요.'); }
 }
@@ -367,10 +383,10 @@ async function restore(file) {
   if (!plain(j) || j.app !== 'lotpage' || !Array.isArray(j.drafts)) throw Error('랏페이지에서 만든 백업 파일이 아니에요.'); if (!(j.version <= 1)) throw Error('더 새로운 버전에서 만든 파일이에요. 앱을 새로고침해 주세요.');
   await flush(); const seen = new Set(), L = j.drafts.filter(x => plain(x) && /^d_[a-z0-9]+$/.test(x.id) && !seen.has(x.id) && seen.add(x.id)).map(cleanDraft), use = L.filter(x => { const c = drafts.find(y => y.id === x.id); return !c || x.updatedAt > c.updatedAt; });
   if (!L.length) throw Error('파일에 담긴 초안이 없어요.');
-  if (!await ask('백업을 가져올까요?', `<p>초안 ${L.length}개 중 새롭거나 더 최근인 ${use.length}개를 가져와요. 지금 있는 다른 초안은 그대로 남아요.</p><label class="ck"><input type="checkbox" id="rs"><span>브랜드명과 안내 문구 설정도 가져오기</span></label>`, '가져오기')) return; const withSet = $('#rs').checked && plain(j.settings);
+  if (!await ask('백업을 가져올까요?', `<p>초안 ${L.length}개 중 새롭거나 더 최근인 ${use.length}개를 가져와요. 지금 있는 다른 초안은 그대로 남아요.</p><label class="ck"><input type="checkbox" id="rs"><span>로고, 브랜드명, 안내 문구 설정도 가져오기</span></label>`, '가져오기')) return; const withSet = $('#rs').checked && plain(j.settings);
   const need = new Set(use.flatMap(idsOf)), ph = []; for (const p of Array.isArray(j.photos) ? j.photos : []) if (need.has(p?.id) && typeof p.data === 'string') try { ph.push({ id: p.id, data: Uint8Array.from(atob(p.data), c => c.charCodeAt(0)).buffer }); } catch {}
   const tx = db.transaction(['drafts', 'photos'], 'readwrite'); ph.forEach(p => tx.objectStore('photos').put(p)); use.forEach(x => tx.objectStore('drafts').put(x)); await done(tx); ph.forEach(p => dropImg(p.id));
-  if (withSet) { for (const k of ['brand', 'ship', 'exch']) if (typeof j.settings[k] === 'string') S[k] = j.settings[k]; saveSet(); if (tab === 'set') drawSet(); }
+  if (withSet) { for (const k of ['brand', 'ship', 'exch']) if (typeof j.settings[k] === 'string') S[k] = j.settings[k]; if (j.settings.logoH >= 40 && j.settings.logoH <= 96) S.logoH = +j.settings.logoH; if (typeof j.logo === 'string') try { const u = Uint8Array.from(atob(j.logo), c => c.charCodeAt(0)); await saveLogo(new Blob([u], { type: 'image/png' })); } catch (e) { console.error(e); } saveSet(); if (tab === 'set') drawSet(); }
   for (const x of use) { const i = drafts.findIndex(y => y.id === x.id); i < 0 ? drafts.push(x) : drafts[i] = x; } open_(drafts.find(x => x.id === d.id) || d); $('#dlg').close(); toast(`초안 ${use.length}개를 가져왔어요.`);
 }
 
@@ -851,7 +867,7 @@ function drawSet() {
   <details style="margin-top:6px"><summary class="lk" style="display:inline-flex;align-items:center">API 주소 바꾸기</summary><input class="in" id="aiB" aria-label="API 주소" value="${esc(AI.base)}" inputmode="url" autocapitalize="off" autocomplete="off"></details>
   <div class="btns f" style="margin-top:8px"><button class="btn p">저장</button><button class="btn" type="button" data-a="aiTest">연결 테스트</button><button class="btn x" type="button" data-a="aiDel"${AI.key ? '' : ' disabled'}>삭제</button></div></form>${say('ai')}<p class="note" style="margin-top:10px">키는 이 브라우저의 localStorage에만 저장하고, Google 공식 API 주소(googleapis.com)로만 바로 보내요. 백업 파일에는 넣지 않아요. 이미지 만들기는 유료 등급에서만 될 수 있으니 Google 요금을 먼저 확인하세요.</p></section>
   <section class="panel"><h2>계정</h2><p style="overflow-wrap:anywhere"><b id="sMail">${esc(sess.user?.email || '')}</b></p><p class="sub sm" style="margin:4px 0 10px">랏로그와 같은 계정이에요. 랏메이커와 랏로그 기록은 읽기만 해요. 로그아웃해도 초안은 이 기기에 남아요.</p><button class="btn" style="width:100%" data-a="sbOut">로그아웃</button></section>
-  <section class="panel"><h2>브랜드와 안내 문구</h2><div class="fg"><label class="w"><span class="lab">브랜드명 (이미지 맨 위와 상품 정보 표)</span><input class="in" data-set="brand" value="${esc(S.brand)}"></label><label class="w"><span class="lab">배송 안내</span><textarea class="in" data-set="ship">${esc(S.ship)}</textarea></label><label class="w"><span class="lab">교환·반품 안내</span><textarea class="in" data-set="exch" style="min-height:130px">${esc(S.exch)}</textarea></label></div><p class="sub sm" style="margin-top:8px">기본 문구는 예시예요. 스토어에 등록한 배송비, 반품 기준과 같은지 확인해 주세요.</p></section>
+  <section class="panel"><h2>브랜드와 안내 문구</h2><div class="fg"><div class="w"><span class="lab">브랜드 로고 (PNG, SVG, JPG · 배경이 투명한 파일 추천)</span>${logoIm ? `<div class="logo"><img src="${logoUrl}" alt="지금 쓰는 로고"></div><label class="sl"><span>크기</span><input type="range" data-logoh min="40" max="96" step="2" value="${S.logoH}" aria-label="로고 높이"><output class="n" id="logoO">${S.logoH}</output></label>` : ''}<div class="btns f"><button class="btn" data-a="logoPick">${logoIm ? '로고 바꾸기' : '로고 이미지 올리기'}</button>${logoIm ? '<button class="btn x" data-a="logoDel">로고 삭제하고 텍스트로</button>' : ''}</div><p class="sub sm" style="margin-top:6px">${logoIm ? '모든 초안의 대표 사진 위에 들어가요. 배경이 있는 로고는 테마 배경과 색이 다르면 네모가 보일 수 있어요.' : '올리지 않으면 아래 브랜드명이 텍스트로 들어가요.'}</p></div><label class="w"><span class="lab">브랜드명 (로고가 없을 때와 상품 정보 표)</span><input class="in" data-set="brand" value="${esc(S.brand)}"></label><label class="w"><span class="lab">배송 안내</span><textarea class="in" data-set="ship">${esc(S.ship)}</textarea></label><label class="w"><span class="lab">교환·반품 안내</span><textarea class="in" data-set="exch" style="min-height:130px">${esc(S.exch)}</textarea></label></div><p class="sub sm" style="margin-top:8px">기본 문구는 예시예요. 스토어에 등록한 배송비, 반품 기준과 같은지 확인해 주세요.</p></section>
   <section class="panel"><h2>백업</h2><p class="sub sm" style="margin-bottom:8px">초안은 이 브라우저에만 저장돼요. 마지막 백업: ${S.backupAt ? dt(S.backupAt) : '없음'}</p><div class="btns f"><button class="btn" data-a="backup">백업 저장</button><button class="btn" data-a="restore">백업 가져오기</button></div></section>`;
 }
 let lm = null; // { from, rows }
@@ -893,6 +909,7 @@ const A = {
   cp: e => { d.f.copy = ''; d.copyG = false; d.cp = +e.v; touch(); }, reCopy: () => { d.cs++; d.f.copy = ''; d.copyG = false; if (d.cp < 0) d.cp = 0; touch(); }, tone: e => setTone(e.v),
   compose: () => { snapC(); toneMsg = ''; composeLocal(true); afterC(); }, shuffle: () => { snapC(); d.ph++; d.cs++; toneMsg = composeLocal(false) ? KEPT : ''; afterC(); }, refine,
   undoC: () => { const u = undoC; undoC = null; d.points = u.points; d.body = u.body; d.bodyG = u.bodyG; d.f.copy = u.copy; d.copyG = u.copyG; d.cs = u.cs; d.ph = u.ph; toneMsg = ''; refill(d); afterC(); toast('이전 문구로 되돌렸어요.'); },
+  logoPick: () => $('#fileL').click(), logoDel: async () => { if (!await ask('로고를 삭제할까요?', '<p>대표 사진 위에 브랜드명이 텍스트로 들어가요.</p>', '삭제', true)) return; await rmLogo(); drawSet(); later(); toast('텍스트로 되돌렸어요.'); },
   goKey: () => { $('#dlg').close(); setTab('set'); $('#aiK').focus(); }, eye: (e, ev, el) => { const i = $('#' + e.v), on = i.type === 'password'; i.type = on ? 'text' : 'password'; el.textContent = on ? '숨기기' : '보기'; el.setAttribute('aria-pressed', on); },
   aiTest: async (e, ev, el) => { const key = str($('#aiK').value), base = $('#aiB').value; if (!key) { setMsg.ai = ['키를 먼저 입력해 주세요.', 1]; return drawSet(); } el.disabled = true; el.textContent = '확인 중…'; try { const L = await aiModels(key, base); setMsg.ai = ['연결됐어요. 쓸 수 있는 모델을 목록에 넣었어요.' + (key === AI.key ? '' : ' 저장을 눌러야 키가 저장돼요.')]; AI.lists = L; if (AI.key) saveAI(); for (const [k, id] of [['text', '#aiT'], ['image', '#aiI']]) if (L[k].length && !L[k].includes($(id).value)) setMsg.ai = [`연결됐어요. 다만 지금 고른 모델(${$(id).value})이 목록에 없으니 다른 모델을 골라 저장해 주세요.`, 1]; } catch (x) { setMsg.ai = [x.message, 1]; } const v = ['#aiT', '#aiI', '#aiB'].map(i => $(i).value); drawSet(); $('#aiK').value = key; ['#aiT', '#aiI', '#aiB'].forEach((i, n) => { $(i).value = v[n]; }); },
   aiDel: async () => { if (!await ask('API 키를 삭제할까요?', '<p>이 브라우저에 저장한 키를 지워요. Google에 만든 키는 그대로 남아요.</p>', '삭제', true)) return; localStorage.removeItem(K_AI); AI = { ...AI0 }; setMsg.ai = ['키를 삭제했어요.']; drawSet(); },
@@ -931,10 +948,11 @@ document.addEventListener('input', ev => {
   const t = ev.target, s = t.dataset;
   if (s.f === 'copy') { d.f.copy = t.value; d.copyG = false; $('#cpL')?.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', !str(t.value) && +b.dataset.v === d.cp)); touch('text'); }
   else if (s.f) { d.f[s.f] = t.value; if (s.f === 'cat') { d.catSet = true; drawShots(); } if (s.f === 'name' && !d.catSet) { const c = catOf(t.value); if (c && c !== d.f.cat) { d.f.cat = $('#f_cat').value = c; drawShots(); } } if (d.bodyG || d.points.some(p => p.g)) { refill(d); drawPts(); } touch(); }
-  else if ('body' in s) { d.body = t.value; d.bodyG = ''; touch('text'); } else if ('cust' in s) { d.cust = t.value; if (str(t.value)) { lifeSel.add('custom'); if (picked().length > LIFE_MAX) { lifeSel.delete('custom'); toast(`한 번에 ${LIFE_MAX}컷까지예요. 프리셋을 하나 빼면 직접 입력한 상황도 넣을 수 있어요.`, 1); } } lifeBtn(); touch(); } else if ('ll' in s) drawLL(str(t.value)); else if (s.ed) { ed.o[s.ed] = s.ed === 'auto' ? +t.checked : +t.value; if (s.ed !== 'auto') $('#ed_' + s.ed).textContent = t.value; edDraw(); } else if (s.pt) { const p = d.points[+s.i]; p[s.pt] = t.value; p.g = ''; if (tab === 'text') drawPts(); touch('text'); } else if (s.n) { d.notice[s.n] = t.checked; touch(); } else if (s.b) { d.blocks[+s.b].on = t.checked; touch(); } else if (s.cap) { d.photos[+s.cap].cap = t.value; touch(); }
+  else if ('logoh' in s) { S.logoH = +t.value; $('#logoO').textContent = t.value; saveSet(); later(); } else if ('body' in s) { d.body = t.value; d.bodyG = ''; touch('text'); } else if ('cust' in s) { d.cust = t.value; if (str(t.value)) { lifeSel.add('custom'); if (picked().length > LIFE_MAX) { lifeSel.delete('custom'); toast(`한 번에 ${LIFE_MAX}컷까지예요. 프리셋을 하나 빼면 직접 입력한 상황도 넣을 수 있어요.`, 1); } } lifeBtn(); touch(); } else if ('ll' in s) drawLL(str(t.value)); else if (s.ed) { ed.o[s.ed] = s.ed === 'auto' ? +t.checked : +t.value; if (s.ed !== 'auto') $('#ed_' + s.ed).textContent = t.value; edDraw(); } else if (s.pt) { const p = d.points[+s.i]; p[s.pt] = t.value; p.g = ''; if (tab === 'text') drawPts(); touch('text'); } else if (s.n) { d.notice[s.n] = t.checked; touch(); } else if (s.b) { d.blocks[+s.b].on = t.checked; touch(); } else if (s.cap) { d.photos[+s.cap].cap = t.value; touch(); }
   else if (s.nm) { d.names[+s.nm] = t.value; $('#nc' + s.nm).innerHTML = cnt(t.value); touch('text'); } else if (s.set) { S[s.set] = t.value; saveSet(); if (s.set === 'brand') $('#f_maker').placeholder = t.value; later(); if (tab === 'text') drawText(); }
 });
 $('#fileP').addEventListener('change', async e => { const L = [...e.target.files]; e.target.value = ''; try { await addFiles(L); } catch (x) { fail(x); } });
+$('#fileL').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) try { await saveLogo(f); drawSet(); later(); toast('로고를 저장했어요.'); } catch (x) { fail(x); } });
 $('#fileJ').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) try { await restore(f); } catch (x) { fail(x); } });
 for (const t of ['dragover', 'dragleave', 'drop']) document.addEventListener(t, e => { if (![...(e.dataTransfer?.types || [])].includes('Files')) return; e.preventDefault(); if (!sess || !d) return; $('#pics')?.classList.toggle('drag', t === 'dragover'); if (t === 'drop') { setTab('write'); addFiles(e.dataTransfer.files).catch(fail); } });
 addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else checkSession(); });
@@ -943,7 +961,7 @@ $('#dlg').addEventListener('click', e => { if (e.target === e.currentTarget) e.c
 /* ════ 10. 시작 ════ */
 async function startApp() { // 로그인한 뒤에만 부름: 저장소를 열고 초안과 AI 키를 읽어 화면을 만듦
   db ||= await openDB(); AI = { ...AI0, ...lsGet(K_AI) };
-  const s = await get('kv', 'settings'); S = { ...SET0, ...s }; drafts = (await all('drafts')).map(cleanDraft); if (!drafts.length) { const n = newDraft(); drafts.push(n); await put('drafts', n); }
+  const s = await get('kv', 'settings'); S = { ...SET0, ...s }; await setLogo((await get('kv', 'logo'))?.data); drafts = (await all('drafts')).map(cleanDraft); if (!drafts.length) { const n = newDraft(); drafts.push(n); await put('drafts', n); }
   drawNav(); open_(drafts.find(x => x.id === S.cur) || drafts.sort((a, b) => b.updatedAt - a.updatedAt)[0]); gcPhotos().catch(() => {}); navigator.storage?.persist?.().catch(() => {});
 }
 $('#lForm').addEventListener('submit', signIn); $('#lRetry').addEventListener('click', boot);

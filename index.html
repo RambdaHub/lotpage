@@ -67,11 +67,11 @@ svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .bd{display:inline-block;border-radius:6px;padding:2px 7px;font-size:12.5px;font-weight:700;white-space:nowrap;background:#E2E7E7;color:#48535A}.bd.g{background:var(--ok-bg);color:var(--ok)}.bd.y{background:var(--warn-bg);color:var(--warn)}
 #sheet{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}#sheet canvas{display:block;width:100%;height:auto}
 main{display:grid;gap:10px;align-items:start}.pane{display:none}
-body[data-tab=write] #pWrite,body[data-tab=view] #pView,body[data-tab=view] #pOut,body[data-tab=text] #pText,body[data-tab=set] #pSet{display:block}
+body[data-tab=write] #pWrite,body[data-tab=view] #pView,body[data-tab=view] #pOut,body[data-tab=set] #pSet{display:block}
 @media(max-width:899px){#pView{order:-1}#sheet{max-height:50dvh;overflow-y:auto}}
 @media(min-width:900px){body{padding-bottom:40px}.brand{margin-right:0}
   #nav{position:static;border:0;background:#DCE2E2;border-radius:10px;padding:3px;margin:0 auto 0 16px}#nav button{flex:none;min-height:40px;font-size:15px;padding:0 20px;border-radius:8px;color:#48535A}#nav svg{display:none}#nav button[aria-current=page]{background:#fff;box-shadow:0 1px 2px #0002}
-  main{grid-template-columns:minmax(0,1fr) 430px;gap:16px}#pView{display:block!important;grid-column:2;grid-row:1;position:sticky;top:72px;max-height:calc(100vh - 88px);overflow:auto;border-radius:12px}#pWrite,#pOut,#pText,#pSet{grid-column:1;grid-row:1}}
+  main{grid-template-columns:minmax(0,1fr) 430px;gap:16px}#pView{display:block!important;grid-column:2;grid-row:1;position:sticky;top:72px;max-height:calc(100vh - 88px);overflow:auto;border-radius:12px}#pWrite,#pOut,#pSet{grid-column:1;grid-row:1}}
 dialog{border:0;padding:0;color:inherit;background:var(--surface);width:100%;max-width:100%;margin:auto 0 0;border-radius:16px 16px 0 0;max-height:92dvh}
 dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#12181BA6}
 @media(min-width:720px){dialog{margin:auto;border-radius:14px;width:600px;max-height:88dvh}#dAsk{width:430px}}
@@ -86,7 +86,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#121
 .logo{border:1px solid var(--line);border-radius:10px;background:var(--sunk);padding:16px;margin-bottom:6px}.logo img{display:block;max-width:100%;height:60px;object-fit:contain;margin:auto}
 .edc{display:block;max-width:100%;max-height:42dvh;margin:0 auto;border-radius:9px;cursor:crosshair}.sl{display:grid;grid-template-columns:52px minmax(0,1fr) 34px;gap:10px;align-items:center;min-height:40px}.sl input{width:100%;accent-color:var(--ink)}.sl output{text-align:right}
 .op{display:grid;gap:6px}.op button{border:1px solid var(--line);background:#fff;border-radius:9px;min-height:46px;padding:8px 12px;text-align:left;font-weight:600}.op button[aria-pressed=true]{background:var(--warn-bg);border-color:#E3B800}
-.pt.two{grid-template-columns:minmax(0,1fr)}.tone{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:3px;background:#DCE2E2;border-radius:10px;padding:3px}.tone button{border:0;background:none;border-radius:8px;min-height:44px;padding:4px 8px;font-weight:600;color:#48535A}.tone button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px #0002}.fo{position:relative;display:block;width:fit-content;margin:0 auto 12px;border:0;padding:0;background:none;touch-action:manipulation}.fo img{display:block;max-width:100%;max-height:44dvh;border-radius:9px}.fo i{position:absolute;width:30px;height:30px;margin:-15px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #0008;pointer-events:none}
+summary{cursor:pointer}#txD summary{display:flex;align-items:center;gap:8px;min-height:32px}#txD summary b{font-size:16px}#txD summary small{color:var(--sub);font-size:13px;margin-left:auto}#txD summary::after{content:'';width:8px;height:8px;border:solid var(--sub);border-width:0 2px 2px 0;rotate:45deg;margin:-4px 4px 0 4px}#txD[open] summary::after{rotate:-135deg;margin-top:4px}#txD summary::-webkit-details-marker{display:none}.tone{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:3px;background:#DCE2E2;border-radius:10px;padding:3px}.tone button{border:0;background:none;border-radius:8px;min-height:44px;padding:4px 8px;font-weight:600;color:#48535A}.tone button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px #0002}.fo{position:relative;display:block;width:fit-content;margin:0 auto 12px;border:0;padding:0;background:none;touch-action:manipulation}.fo img{display:block;max-width:100%;max-height:44dvh;border-radius:9px}.fo i{position:absolute;width:30px;height:30px;margin:-15px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #0008;pointer-events:none}
 .toast{position:fixed;z-index:99;left:50%;translate:-50% 0;bottom:calc(76px + env(safe-area-inset-bottom));inset-inline-end:auto;top:auto;margin:0;border:0;background:var(--ink);color:#fff;border-radius:10px;padding:11px 16px;max-width:min(92vw,520px);width:max-content;font-weight:600;font-size:14.5px}.toast.e{background:#8E1A12}
 /* 로그인 화면: locked일 때는 로그인 카드만 보임 */
 .locked>*:not(#login){display:none!important}body:not(.locked)>#login{display:none}body.locked{padding:0}
@@ -114,7 +114,6 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#121
 <div class="pane" id="pWrite"><p class="sub">불러오는 중이에요…</p></div>
 <div class="pane" id="pOut"></div>
 <div class="pane" id="pView"><div id="sheet" role="img" aria-label="상세 이미지 미리보기"></div><p class="sub sm n" id="dim" style="text-align:center;margin-top:8px"></p></div>
-<div class="pane" id="pText"></div>
 <div class="pane" id="pSet"></div>
 </main>
 <dialog id="dlg" aria-labelledby="gT"><div class="dh"><h2 id="gT"></h2><button class="btn ic" data-a="close" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="db" id="gB"></div></dialog>
@@ -210,7 +209,7 @@ const isEmpty = x => !x.photos.length && !x.shots.length && !x.points.length && 
 const title = x => str(x.f.name) || '이름 없는 초안';
 let sT = 0, saving = Promise.resolve();
 function touch(what = '') { // 바뀐 내용을 자동 저장하고 필요한 화면만 다시 그림
-  d.updatedAt = Date.now(); clearTimeout(sT); sT = setTimeout(flush, 400); later(); if (tab === 'text') { if (what !== 'text') drawText(); else document.querySelectorAll('[data-tx]').forEach(e => { e.textContent = TEXTS[e.dataset.tx][1](d); }); } drawSoft();
+  d.updatedAt = Date.now(); clearTimeout(sT); sT = setTimeout(flush, 400); later(); if (what !== 'text') drawText(); else { lastH.clear(); document.querySelectorAll('[data-tx]').forEach(e => { e.textContent = TEXTS[e.dataset.tx][1](d); }); } drawSoft();
 }
 function flush() { clearTimeout(sT); if (!sT) return saving; sT = 0; const x = structuredClone(d); return saving = saving.then(() => put('drafts', x)).catch(fail); }
 async function gcPhotos() { // 어떤 초안에도 쓰이지 않는 사진 정리
@@ -390,7 +389,7 @@ async function restore(file) {
   for (const x of use) { const i = drafts.findIndex(y => y.id === x.id); i < 0 ? drafts.push(x) : drafts[i] = x; } open_(drafts.find(x => x.id === d.id) || d); $('#dlg').close(); toast(`초안 ${use.length}개를 가져왔어요.`);
 }
 
-/* ════ 6. 상품명·태그·문구 ════ */
+/* ════ 6. 카피·상품명·태그·문구 ════ */
 const itemOf = (f, n = 0) => { const c = CATS[f.cat].item; return str(f.item) ? (n && f.cat !== '기타' ? c[0] : str(f.item)) : c[n] ?? c[0]; };
 const strip = (t, ...rm) => str(t).split(/\s+/).filter(w => !rm.includes(w)).join(' ');
 const matsOf = f => list(f.material.replace(/\([^)]*\)/g, '')).slice(0, 3), colsOf = f => list(f.color.replace(/\([^)]*\)/g, '')), kwOf = f => { const it = [itemOf(f), itemOf(f, 1)], k = list(f.kw).map(x => strip(x, ...it)).filter(Boolean); return k.length ? k : [strip(f.name, ...it)].filter(Boolean); };
@@ -678,7 +677,7 @@ async function refine() { // 선택 기능: 지금 문구를 AI로 다듬음. �
     if (!C.length && !B.length) throw sbErr('req', 'AI 답변에 쓸 문구가 없어요. 다시 시도해 주세요.'); if (!drafts.includes(D)) return;
     if (D === d) snapC(); D.points = D.points.map((p, i) => { const t = fx(C[i]?.title, 40), q = fx(C[i]?.desc, 120); return t || q ? { i: p.i, t: t || p.t, d: q || p.d, g: '' } : p; }); if (B.length) { D.body = B.join('\n\n'); D.bodyG = ''; } if (hero && now.hero) { D.f.copy = hero; D.copyG = true; }
     D.updatedAt = Date.now(); if (D === d) { drawPts(); touch(); toast('문구를 다듬었어요. 상품과 맞는지 확인해 주세요.'); } else await put('drafts', D);
-  } catch (e) { console.error(e); if (D === d) compErr = e.message + ' 지금 문구는 그대로 있어요.'; } finally { compBusy = false; if (tab === 'text') drawText(); }
+  } catch (e) { console.error(e); if (D === d) compErr = e.message + ' 지금 문구는 그대로 있어요.'; } finally { compBusy = false; drawText(); }
 }
 
 /* ════ 7-4. 실사용 컷(AI)과 기기 보정 ════ */
@@ -793,22 +792,25 @@ let askR = null;
 const ask = (t, html, yes, bad) => new Promise(r => { askR?.(false); askR = r; $('#aT').textContent = t; $('#aB').innerHTML = html; $('#aY').textContent = yes; $('#aY').className = 'btn ' + (bad ? 'x' : 'p'); $('#dAsk').showModal(); });
 $('#dAsk').addEventListener('close', () => { const r = askR; askR = null; r?.($('#dAsk').returnValue === '1'); $('#dAsk').returnValue = ''; });
 const sheet = (t, html) => { $('#gT').textContent = t; $('#gB').innerHTML = html; const g = $('#dlg'); if (!g.open) g.showModal(); $('#gB').scrollTop = 0; };
-const TABS = { write: ['작성', 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3'], view: ['미리보기·저장', 'M6 3.500h12v17H6zM9 7h6v5H9zM9 15.500h6'], text: ['상품명·태그', 'M4 4.500h8l8 8-7.500 7.500-8.500-8.500zM8 8.500h.01'], set: ['설정', 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.400a2.600 2.600 0 1 0 .01 0zM8 14.400a2.600 2.600 0 1 0 .01 0z'] };
+const TABS = { write: ['작성', 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3'], view: ['미리보기·저장', 'M6 3.500h12v17H6zM9 7h6v5H9zM9 15.500h6'], set: ['설정', 'M4 7h9M19 7h1M4 17h1M11 17h9M16 4.400a2.600 2.600 0 1 0 .01 0zM8 14.400a2.600 2.600 0 1 0 .01 0z'] };
 const drawNav = () => { $('#nav').innerHTML = Object.entries(TABS).map(([k, v]) => `<button data-a="tab" data-v="${k}"${k === tab ? ' aria-current="page"' : ''}>${svg(v[1])}${v[0]}</button>`).join(''); };
-function setTab(t) { const y = t !== tab; tab = document.body.dataset.tab = t; drawNav(); if (t === 'text') drawText(); if (t === 'view') drawOut(); if (t === 'write') drawPics(); if (t === 'set') drawSet(); if (y) scrollTo(0, 0); }
+function setTab(t) { const y = t !== tab; tab = document.body.dataset.tab = t; drawNav(); if (t === 'view') drawOut(); if (t === 'write') { drawPics(); drawText(); } if (t === 'set') drawSet(); if (y) scrollTo(0, 0); }
 const inp = (l, k, ph = '', c = '') => `<label class="${c}"><span class="lab">${l}</span><input class="in" id="f_${k}" data-f="${k}" value="${esc(d.f[k])}" placeholder="${esc(ph)}" autocomplete="off"></label>`;
 const area = (l, k, ph = '') => `<label class="w"><span class="lab">${l}</span><textarea class="in" id="f_${k}" data-f="${k}" placeholder="${esc(ph)}">${esc(d.f[k])}</textarea></label>`;
 function drawWrite() {
   $('#pWrite').innerHTML = `<div class="btns f" style="margin-bottom:10px"><button class="btn" data-a="import">${svg('M12 4v11M7.500 10.500L12 15l4.500-4.500M4.500 19.500h15')}랏메이커에서 불러오기</button><button class="btn" data-a="importLog">랏로그 사진</button></div>
-  <section class="panel"><h2>사진 <small id="pN"></small></h2><div class="pics" id="pics"></div><p class="sub sm" style="margin-top:8px">사진을 누르면 순서, 설명, 잘리는 위치를 바꿀 수 있어요.</p></section>
-  <section class="panel" id="shots" hidden></section>
   <section class="panel"><h2>기본 정보</h2><div class="fg">${inp('상품명', 'name', '예: 별빛 고양이 키링', 'w')}<label><span class="lab">카테고리</span><select class="in" id="f_cat" data-f="cat">${Object.keys(CATS).map(c => `<option${c === d.f.cat ? ' selected' : ''}>${c}</option>`).join('')}</select></label>${inp('품목명 (선택)', 'item', '예: 가방 키링')}
     ${inp('사이즈', 'size', '예: 45×60mm')}${inp('재질', 'material', '예: 레진, 비즈')}${inp('색상', 'color', '예: 핑크, 블루')}${inp('무게 (선택)', 'weight', '예: 약 18g')}${inp('구성', 'comp', '예: 키링 1개')}${inp('원산지', 'origin', '확인한 내용만 입력')}${inp('제조·판매 (비우면 브랜드명)', 'maker', str(S.brand), 'w')}</div></section>
   <section class="panel"><h2>키워드 <small>카피와 상품명에 써요</small></h2><div class="fg">${inp('핵심 키워드 (쉼표로 구분)', 'kw', '예: 고양이, 별자리', 'w')}${inp('무드', 'mood', '예: 몽환적인')}${inp('용도', 'use', '예: 친구선물, 가방꾸미기')}</div></section>
+  <section class="panel"><h2>사진 <small id="pN"></small></h2><div class="pics" id="pics"></div><p class="sub sm" style="margin-top:8px">사진을 누르면 순서, 설명, 잘리는 위치를 바꿀 수 있어요.</p></section>
+  <section class="panel" id="shots" hidden></section>
+  <!-- 카피, 상품명, 태그, 복사용 문구, 문구 조합은 drawText가 채움 -->
+  <div id="xCopy"></div><div id="xName"></div><div id="xTag"></div><div id="xTx"></div><div id="xComp"></div>
   <section class="panel"><h2>특징 <small>최대 3개</small></h2><div id="pts"></div></section>
   <section class="panel"><h2>안내·주의사항</h2><div id="ntc"></div><div style="margin-top:8px">${area('직접 추가할 안내 (한 줄에 하나씩)', 'caution')}</div></section>
-  <section class="panel" id="memoP"${d.f.memo ? '' : ' hidden'}><h2>참고 메모 <small>이미지에 들어가지 않아요</small></h2>${area('랏메이커에서 가져온 내용', 'memo')}</section>`;
-  drawPics(); drawPts(); drawNtc();
+  <section class="panel" id="memoP"${d.f.memo ? '' : ' hidden'}><h2>참고 메모 <small>이미지에 들어가지 않아요</small></h2>${area('랏메이커에서 가져온 내용', 'memo')}</section>
+  <div id="xList"></div>`;
+  lastH.clear(); drawPics(); drawPts(); drawNtc(); drawText();
 }
 async function fillImgs(root) { for (const i of root.querySelectorAll('img[data-p]')) urlOf(i.dataset.p).then(u => { if (u) i.src = u; }); }
 function drawPics() {
@@ -819,8 +821,8 @@ function drawPts() {
   $('#pts').innerHTML = d.points.map((p, i) => `<div class="pt"><button class="btn ic" data-a="ptIcon" data-i="${i}" aria-label="아이콘 바꾸기">${svg(ICON[p.i])}</button><input class="in" data-pt="t" data-i="${i}" value="${esc(p.t)}" placeholder="특징 제목" aria-label="특징 ${i + 1} 제목"><button class="del" data-a="ptDel" data-i="${i}" aria-label="특징 ${i + 1} 삭제">${svg('M6 6l12 12M18 6L6 18')}</button><textarea class="in d" data-pt="d" data-i="${i}" placeholder="설명" aria-label="특징 ${i + 1} 설명">${esc(p.d)}</textarea></div>`).join('')
     + (d.points.length < 3 ? `<p class="lab">상품에 맞는 것만 골라 넣고 문구를 다듬으세요.</p><div class="chips">${PHRASE_BANK[bankOf(d.f.cat)][d.tone].cards.map((p, i) => d.points.some(q => q.t === p[1]) ? '' : `<button data-a="ptAdd" data-i="${i}">${p[1]}</button>`).join('')}<button data-a="ptAdd" data-i="-1">직접 쓰기</button></div>` : '');
 }
-const drawNtc = () => { const b = $('#ntc'); if (b) b.innerHTML = Object.entries(NOTICE).map(([k, v]) => `<label class="ck"><input type="checkbox" data-n="${k}"${noticeOn(d, k) ? ' checked' : ''}><span>${v[0]}</span>${v[3](d.f) ? '<small class="bd y">추천</small>' : ''}</label>`).join(''); };
-const drawSoft = () => { document.querySelectorAll('#ntc input').forEach(i => { i.checked = noticeOn(d, i.dataset.n); }); };
+const drawNtc = () => { const b = $('#ntc'); if (b) b.innerHTML = Object.entries(NOTICE).map(([k, v]) => `<label class="ck"><input type="checkbox" data-n="${k}"${noticeOn(d, k) ? ' checked' : ''}><span>${v[0]}</span><small class="bd y"${v[3](d.f) ? '' : ' hidden'}>추천</small></label>`).join(''); };
+const drawSoft = () => { document.querySelectorAll('#ntc input').forEach(i => { i.checked = noticeOn(d, i.dataset.n); i.parentNode.querySelector('.bd').hidden = !NOTICE[i.dataset.n][3](d.f); }); };
 const seg = (a, L, cur) => `<div class="seg">${L.map(([v, t, c]) => `<button data-a="${a}" data-v="${v}" aria-pressed="${String(v) === String(cur)}">${c ? `<i style="background:${c}"></i>` : ''}${t}</button>`).join('')}</div>`;
 function drawOut() {
   $('#pOut').innerHTML = `<section class="panel"><h2>테마</h2>${seg('theme', Object.entries(THEME).map(([k, t]) => [k, t.n, t.alt]), d.theme)}</section>
@@ -829,28 +831,29 @@ function drawOut() {
   <!-- 저장 카드는 항상 이 탭의 맨 아래 -->
   <section class="panel"><h2>저장</h2><p class="note warn" id="miss" hidden style="margin-bottom:10px"></p><div class="fg"><div><span class="lab">형식</span>${seg('fmt', [['jpg', 'JPG'], ['png', 'PNG']], S.fmt)}</div><div><span class="lab">가로 크기</span>${seg('scale', [[1, '860px'], [2, '2배']], S.scale)}</div></div><div class="btns f" style="margin-top:12px"><button class="btn p" data-a="save">한 장으로 저장</button><button class="btn" data-a="saveSplit">섹션별로 저장</button></div></section>`; later();
 }
-function drawText() {
-  const auto = autoNames(d), t = tagState(d);
-  $('#pText').innerHTML = `${copyPanel()}
-  <section class="panel"><h2>상품명 후보 <small><button class="lk" data-a="reName" style="min-height:24px">다른 조합</button></small></h2>${auto.length ? [0, 1, 2].filter(i => auto[i] !== undefined || d.names[i] !== null).map(i => { const v = d.names[i] ?? auto[i]; return `<div class="nm"><textarea class="in" id="nm${i}" data-nm="${i}" aria-label="상품명 후보 ${i + 1}">${esc(v)}</textarea><div class="r"><p class="sm n" id="nc${i}">${cnt(v)}</p><button class="btn" data-a="copy" data-t="nm" data-i="${i}">복사</button></div></div>`; }).join('') + `<p class="sub sm">키워드, 재질, 무드를 채울수록 서로 다른 후보가 나와요.</p>` : '<p class="sub">작성 탭에서 상품명이나 핵심 키워드를 넣어 주세요.</p>'}</section>
-  <section class="panel"><h2>태그 <small class="n">${t.on.length}/${TAG_MAX}</small></h2><div class="chips">${t.pool.map(x => `<button data-a="tag" data-v="${esc(x)}" aria-pressed="${t.on.includes(x)}">${esc(x)}</button>`).join('')}</div><form data-s="tag" style="display:flex;gap:8px;margin-top:10px"><input class="in" id="tagI" placeholder="태그 직접 추가" aria-label="태그 직접 추가" autocomplete="off"><button class="btn">추가</button></form><div class="btns f" style="margin-top:8px"><button class="btn p" data-a="copy" data-t="tags"${t.on.length ? '' : ' disabled'}>태그 ${t.on.length}개 복사</button></div></section>
-  ${compPanel()}
-  <section class="panel"><h2>복사용 문구</h2>${Object.entries(TEXTS).map(([k, v]) => { const x = v[1](d), can = x && (!v[2] || v[2](d)); return `<div class="cp"><div class="h"><b>${v[0]}</b>${can ? `<button class="btn" data-a="copy" data-t="${k}">복사</button>` : ''}</div><div class="${can ? 'tx' : 'sub sm'}"${can ? ` data-tx="${k}"` : ''}>${esc(x || '아직 넣은 내용이 없어요.')}</div></div>`; }).join('')}<p class="sub sm">배송과 교환·반품 문구는 설정에서 내 스토어 정책에 맞게 바꿔 주세요.</p></section>
-  <section class="panel"><h2>초안 목록 <small>자동 저장돼요</small></h2>${[...drafts].sort((a, b) => b.updatedAt - a.updatedAt).map(x => `<div class="li"><div class="ph">${x.photos[0] ? `<img data-p="${x.photos[0].id}" alt="">` : ''}</div><button class="m" data-a="open" data-id="${x.id}"><b>${esc(title(x))}</b><span class="sub sm">${x.id === d.id ? '작성 중 · ' : ''}${dt(x.updatedAt)}</span></button><button class="btn" data-a="dup" data-id="${x.id}">복제</button><button class="del" data-a="delDraft" data-id="${x.id}" aria-label="${esc(title(x))} 삭제">${svg('M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13')}</button></div>`).join('')}<div class="btns f" style="margin-top:10px"><button class="btn" data-a="newDraft">새 초안</button></div></section>`; fillImgs($('#pText'));
+const lastH = new Map(), setH = (id, h) => { const e = $('#' + id); if (!e || lastH.get(id) === h) return; lastH.set(id, h); e.innerHTML = h; fillImgs(e); }; // 바뀐 칸만 다시 그림
+function drawText() { // 작성 탭의 카피, 상품명, 태그, 문구 조합, 초안 목록
+  if (!d) return; const auto = autoNames(d), t = tagState(d);
+  setH('xCopy', copyPanel());
+  setH('xName', `<section class="panel"><h2>상품명 후보 <small><button class="lk" data-a="reName" style="min-height:24px">다른 조합</button></small></h2>${auto.length ? [0, 1, 2].filter(i => auto[i] !== undefined || d.names[i] !== null).map(i => { const v = d.names[i] ?? auto[i]; return `<div class="nm"><textarea class="in" id="nm${i}" data-nm="${i}" aria-label="상품명 후보 ${i + 1}">${esc(v)}</textarea><div class="r"><p class="sm n" id="nc${i}">${cnt(v)}</p><button class="btn" data-a="copy" data-t="nm" data-i="${i}">복사</button></div></div>`; }).join('') + `<p class="sub sm">키워드, 재질, 무드를 채울수록 서로 다른 후보가 나와요.</p>` : '<p class="sub">기본 정보에 상품명이나 핵심 키워드를 넣어 주세요.</p>'}</section>`);
+  setH('xTag', `<section class="panel"><h2>태그 <small class="n">${t.on.length}/${TAG_MAX}</small></h2><div class="chips">${t.pool.map(x => `<button data-a="tag" data-v="${esc(x)}" aria-pressed="${t.on.includes(x)}">${esc(x)}</button>`).join('')}</div><form data-s="tag" style="display:flex;gap:8px;margin-top:10px"><input class="in" id="tagI" placeholder="태그 직접 추가" aria-label="태그 직접 추가" autocomplete="off"><button class="btn">추가</button></form><div class="btns f" style="margin-top:8px"><button class="btn p" data-a="copy" data-t="tags"${t.on.length ? '' : ' disabled'}>태그 ${t.on.length}개 복사</button></div></section>`);
+  setH('xTx', `<section class="panel"><details id="txD"${$('#txD')?.open ? ' open' : ''}><summary><b>복사용 문구</b><small>옵션, 요약, 본문, 하단 안내</small></summary><div style="margin-top:12px">${Object.entries(TEXTS).map(([k, v]) => { const x = v[1](d), can = x && (!v[2] || v[2](d)); return `<div class="cp"><div class="h"><b>${v[0]}</b>${can ? `<button class="btn" data-a="copy" data-t="${k}">복사</button>` : ''}</div><div class="${can ? 'tx' : 'sub sm'}"${can ? ` data-tx="${k}"` : ''}>${esc(x || '아직 넣은 내용이 없어요.')}</div></div>`; }).join('')}<p class="sub sm">배송과 교환·반품 문구는 설정에서 내 스토어 정책에 맞게 바꿔 주세요.</p></div></details></section>`);
+  setH('xComp', compPanel());
+  setH('xList', `<section class="panel"><h2>초안 목록 <small>자동 저장돼요</small></h2>${[...drafts].sort((a, b) => b.updatedAt - a.updatedAt).map(x => `<div class="li"><div class="ph">${x.photos[0] ? `<img data-p="${x.photos[0].id}" alt="">` : ''}</div><button class="m" data-a="open" data-id="${x.id}"><b>${esc(title(x))}</b><span class="sub sm">${x.id === d.id ? '작성 중 · ' : ''}${dt(x.updatedAt)}</span></button><button class="btn" data-a="dup" data-id="${x.id}">복제</button><button class="del" data-a="delDraft" data-id="${x.id}" aria-label="${esc(title(x))} 삭제">${svg('M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13')}</button></div>`).join('')}<div class="btns f" style="margin-top:10px"><button class="btn" data-a="newDraft">새 초안</button></div></section>`);
 }
 function copyPanel() {
   const L = autoCopy(d), me = str(d.f.copy), on = i => !me && d.cp === i;
-  return `<section class="panel"><h2>한 줄 카피 <small>${L.length ? '<button class="lk" data-a="reCopy" style="min-height:24px">다른 문구</button>' : ''}</small></h2>${L.length ? `<div class="op" id="cpL">${L.map((t, i) => `<button data-a="cp" data-v="${i}" aria-pressed="${on(i)}">${esc(t)}</button>`).join('')}<button data-a="cp" data-v="-1" aria-pressed="${on(-1)}">카피 없이 상품명만</button></div>` : '<p class="sub">작성 탭에서 상품명을 넣으면 카피 3개를 만들어요.</p>'}<label style="display:block;margin-top:10px"><span class="lab">직접 쓰기</span><input class="in" id="f_copy" data-f="copy" value="${esc(d.f.copy)}" placeholder="여기에 쓰면 위 문구 대신 들어가요" autocomplete="off"></label></section>`;
+  return `<section class="panel"><h2>한 줄 카피 <small>${L.length ? '<button class="lk" data-a="reCopy" style="min-height:24px">다른 문구</button>' : ''}</small></h2>${L.length ? `<div class="op" id="cpL">${L.map((t, i) => `<button data-a="cp" data-v="${i}" aria-pressed="${on(i)}">${esc(t)}</button>`).join('')}<button data-a="cp" data-v="-1" aria-pressed="${on(-1)}">카피 없이 상품명만</button></div>` : '<p class="sub">기본 정보에 상품명을 넣으면 카피 3개를 만들어요.</p>'}<label style="display:block;margin-top:10px"><span class="lab">직접 쓰기</span><input class="in" id="f_copy" data-f="copy" value="${esc(d.f.copy)}" placeholder="여기에 쓰면 위 문구 대신 들어가요" autocomplete="off"></label></section>`;
 }
 function compPanel() {
   const any = d.points.length || str(d.body), un = undoC?.id === d.id;
   return `<section class="panel"><h2>상세페이지 문구 조합</h2><div class="tone" role="group" aria-label="말투 선택">${Object.entries(TONES).map(([k, n]) => `<button data-a="tone" data-v="${k}" aria-pressed="${d.tone === k}">${n}</button>`).join('')}</div>
   <div class="btns f" style="margin-top:10px"><button class="btn p" data-a="compose">문구 즉시 조합</button><button class="btn" data-a="shuffle">다른 조합 보기</button></div>${toneMsg ? `<p class="note" role="status" style="margin-top:8px">${toneMsg}</p>` : ''}
-  ${any ? `<p class="lab" style="margin-top:14px">특징 카드</p>${d.points.map((p, i) => `<div class="pt two"><input class="in" data-pt="t" data-i="${i}" value="${esc(p.t)}" placeholder="특징 제목" aria-label="특징 ${i + 1} 제목"><textarea class="in d" data-pt="d" data-i="${i}" placeholder="설명" aria-label="특징 ${i + 1} 설명">${esc(p.d)}</textarea></div>`).join('')}<label><span class="lab">본문 설명 (빈 줄로 문단을 나눠요)</span><textarea class="in" id="bodyI" data-body style="min-height:210px">${esc(d.body)}</textarea></label><p class="sub sm" style="margin-top:6px">고치면 상세 이미지와 아래 복사용 문구에 바로 반영돼요. 실제 상품과 다른 내용은 꼭 고쳐 주세요.</p>` : '<p class="sub sm" style="margin-top:8px">상품명, 사이즈, 재질, 색상을 넣어 준비된 문구로 바로 만들어요.</p>'}
+  ${any ? `<label style="display:block;margin-top:14px"><span class="lab">본문 설명 (빈 줄로 문단을 나눠요)</span><textarea class="in" id="bodyI" data-body style="min-height:210px">${esc(d.body)}</textarea></label><p class="sub sm" style="margin-top:6px">특징 카드는 바로 아래 ‘특징’에서 고쳐요. 실제 상품과 다른 내용은 꼭 고쳐 주세요.</p>` : '<p class="sub sm" style="margin-top:8px">상품명, 사이즈, 재질, 색상을 넣어 아래 특징과 본문을 바로 만들어요.</p>'}
   <div class="btns f" style="margin-top:10px"><button class="btn" data-a="refine" style="flex-basis:100%"${compBusy ? ' disabled' : ''}>${compBusy ? '다듬는 중이에요…' : 'AI로 자연스럽게 다듬기 (선택)'}</button>${un ? '<button class="btn" data-a="undoC">되돌리기</button>' : ''}</div>${compErr === 'nokey' ? `<div style="margin-top:8px">${keyNote('AI로 다듬으려면 Gemini API 키가 필요해요. 키가 없어도 문구 조합은 모두 쓸 수 있어요.')}</div>` : compErr ? `<p class="note err" role="status" style="margin-top:8px">${esc(compErr)}</p>` : ''}</section>`;
 }
 const cnt = v => { const w = nameWarn(v); return `<span class="${w ? 'over' : 'sub'}">${v.length}/${NAME_MAX}자${w ? ' · ' + w : ''}</span>`; };
-function open_(x) { if (!sess) return; if (d !== x) { if (!shotBusy) shotMsg = ''; compErr = toneMsg = ''; } d = x; S.cur = x.id; saveSet(); drawWrite(); drawOut(); if (tab === 'text') drawText(); later(); }
+function open_(x) { if (!sess) return; if (d !== x) { if (!shotBusy) shotMsg = ''; compErr = toneMsg = ''; } d = x; S.cur = x.id; saveSet(); drawWrite(); drawOut(); later(); }
 async function switchTo(x, isNew) { await flush(); if (isNew) { drafts.push(x); await put('drafts', x); } open_(x); }
 
 /* ── 대화상자 ── */
@@ -902,8 +905,8 @@ async function copy(t) { try { await navigator.clipboard.writeText(t); } catch {
 const opt = (k, v) => { d[k] = v; drawOut(); touch(); }, sopt = (k, v) => { S[k] = v; saveSet(); drawOut(); };
 const A = {
   tab: e => setTab(e.v), close: () => $('#dlg').close(), importLog: logSheet, llUse: e => llUse(+e.i), pick: () => $('#fileP').click(), photo: e => photoSheet(+e.i), import: importSheet, lmLoad: e => lmLoad(e.v), lmUse: e => lmUse(+e.i),
-  newDraft: async () => { if (!isEmpty(d)) await switchTo(newDraft(), true); setTab('write'); toast('새 초안을 열었어요.'); },
-  open: async e => { const x = drafts.find(x => x.id === e.id); if (x && x !== d) await switchTo(x); setTab('write'); },
+  newDraft: async () => { if (!isEmpty(d)) await switchTo(newDraft(), true); setTab('write'); scrollTo(0, 0); toast('새 초안을 열었어요.'); },
+  open: async e => { const x = drafts.find(x => x.id === e.id); if (x && x !== d) await switchTo(x); setTab('write'); scrollTo(0, 0); },
   dup: async e => { await flush(); const x = drafts.find(x => x.id === e.id), n = newDraft({ ...structuredClone(x), id: uid('d_'), createdAt: Date.now(), updatedAt: Date.now() }); if (str(n.f.name)) n.f.name += ' 복사본'; drafts.push(n); await put('drafts', n); drawText(); toast('초안을 복제했어요.'); },
   delDraft: async e => { const x = drafts.find(x => x.id === e.id); if (!await ask('초안을 삭제할까요?', `<p>‘${esc(title(x))}’ 초안과 여기에만 쓰인 사진을 지워요. 되돌릴 수 없어요.</p>`, '삭제', true)) return; await flush(); if (x === d) { const o = drafts.filter(y => y !== x).sort((a, b) => b.updatedAt - a.updatedAt)[0]; await switchTo(o || newDraft(), !o); } await rmDraft(x.id); drawText(); toast('삭제했어요.'); },
   cp: e => { d.f.copy = ''; d.copyG = false; d.cp = +e.v; touch(); }, reCopy: () => { d.cs++; d.f.copy = ''; d.copyG = false; if (d.cp < 0) d.cp = 0; touch(); }, tone: e => setTone(e.v),
@@ -948,8 +951,8 @@ document.addEventListener('input', ev => {
   const t = ev.target, s = t.dataset;
   if (s.f === 'copy') { d.f.copy = t.value; d.copyG = false; $('#cpL')?.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', !str(t.value) && +b.dataset.v === d.cp)); touch('text'); }
   else if (s.f) { d.f[s.f] = t.value; if (s.f === 'cat') { d.catSet = true; drawShots(); } if (s.f === 'name' && !d.catSet) { const c = catOf(t.value); if (c && c !== d.f.cat) { d.f.cat = $('#f_cat').value = c; drawShots(); } } if (d.bodyG || d.points.some(p => p.g)) { refill(d); drawPts(); } touch(); }
-  else if ('logoh' in s) { S.logoH = +t.value; $('#logoO').textContent = t.value; saveSet(); later(); } else if ('body' in s) { d.body = t.value; d.bodyG = ''; touch('text'); } else if ('cust' in s) { d.cust = t.value; if (str(t.value)) { lifeSel.add('custom'); if (picked().length > LIFE_MAX) { lifeSel.delete('custom'); toast(`한 번에 ${LIFE_MAX}컷까지예요. 프리셋을 하나 빼면 직접 입력한 상황도 넣을 수 있어요.`, 1); } } lifeBtn(); touch(); } else if ('ll' in s) drawLL(str(t.value)); else if (s.ed) { ed.o[s.ed] = s.ed === 'auto' ? +t.checked : +t.value; if (s.ed !== 'auto') $('#ed_' + s.ed).textContent = t.value; edDraw(); } else if (s.pt) { const p = d.points[+s.i]; p[s.pt] = t.value; p.g = ''; if (tab === 'text') drawPts(); touch('text'); } else if (s.n) { d.notice[s.n] = t.checked; touch(); } else if (s.b) { d.blocks[+s.b].on = t.checked; touch(); } else if (s.cap) { d.photos[+s.cap].cap = t.value; touch(); }
-  else if (s.nm) { d.names[+s.nm] = t.value; $('#nc' + s.nm).innerHTML = cnt(t.value); touch('text'); } else if (s.set) { S[s.set] = t.value; saveSet(); if (s.set === 'brand') $('#f_maker').placeholder = t.value; later(); if (tab === 'text') drawText(); }
+  else if ('logoh' in s) { S.logoH = +t.value; $('#logoO').textContent = t.value; saveSet(); later(); } else if ('body' in s) { d.body = t.value; d.bodyG = ''; touch('text'); } else if ('cust' in s) { d.cust = t.value; if (str(t.value)) { lifeSel.add('custom'); if (picked().length > LIFE_MAX) { lifeSel.delete('custom'); toast(`한 번에 ${LIFE_MAX}컷까지예요. 프리셋을 하나 빼면 직접 입력한 상황도 넣을 수 있어요.`, 1); } } lifeBtn(); touch(); } else if ('ll' in s) drawLL(str(t.value)); else if (s.ed) { ed.o[s.ed] = s.ed === 'auto' ? +t.checked : +t.value; if (s.ed !== 'auto') $('#ed_' + s.ed).textContent = t.value; edDraw(); } else if (s.pt) { const p = d.points[+s.i]; p[s.pt] = t.value; p.g = ''; touch('text'); } else if (s.n) { d.notice[s.n] = t.checked; touch(); } else if (s.b) { d.blocks[+s.b].on = t.checked; touch(); } else if (s.cap) { d.photos[+s.cap].cap = t.value; touch(); }
+  else if (s.nm) { d.names[+s.nm] = t.value; $('#nc' + s.nm).innerHTML = cnt(t.value); touch('text'); } else if (s.set) { S[s.set] = t.value; saveSet(); if (s.set === 'brand') $('#f_maker').placeholder = t.value; later(); drawText(); }
 });
 $('#fileP').addEventListener('change', async e => { const L = [...e.target.files]; e.target.value = ''; try { await addFiles(L); } catch (x) { fail(x); } });
 $('#fileL').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) try { await saveLogo(f); drawSet(); later(); toast('로고를 저장했어요.'); } catch (x) { fail(x); } });

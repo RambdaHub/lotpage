@@ -80,7 +80,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#121
 .df{display:flex;gap:8px;padding:10px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}.df .btn{flex:1}.df .p{flex:2}
 .sec{padding-top:14px;margin-top:14px;border-top:1px solid var(--line)}.sec h3{font-size:16px;margin-bottom:8px}
 .srcs{display:flex;gap:6px;overflow-x:auto;padding:3px;margin:0 -3px 10px}.srcs button{flex:none;width:56px;height:56px;padding:0;border:0;border-radius:9px;overflow:hidden;background:#E4E9E9}.srcs button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}.srcs img,.sh img{width:100%;height:100%;object-fit:cover;display:block}
-.life{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.life button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;text-align:left;min-height:64px;display:grid;align-content:center;gap:2px}.life button span{font-size:13px;color:var(--sub)}.life button[aria-pressed=true]{background:var(--warn-bg);border-color:#E3B800;box-shadow:inset 0 0 0 1px #E3B800}
+.life{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}@media(min-width:640px){.life{grid-template-columns:repeat(3,minmax(0,1fr))}}.life button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;text-align:left;min-height:64px;display:grid;align-content:center;gap:2px}.life button span{font-size:13px;color:var(--sub)}.life button[aria-pressed=true]{background:var(--warn-bg);border-color:#E3B800;box-shadow:inset 0 0 0 1px #E3B800}
 .shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-items:start}.sh{border:1px solid var(--line);border-radius:10px;overflow:hidden}.sh .im{aspect-ratio:3/4;position:relative;background:#E4E9E9}.sh .im>span{position:absolute;left:6px;top:6px;max-width:calc(100% - 56px);background:#fff;border-radius:5px;font-size:12px;font-weight:700;padding:1px 6px}
 .sh>button{display:block;width:100%;border:0;border-top:1px solid var(--line);background:#fff;min-height:44px;font-weight:600;font-size:14px;padding:0 4px}.sh>button[aria-pressed=true]{background:var(--ink);color:#fff}.sh .dx{position:absolute;right:6px;top:6px;width:44px;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:9px;display:grid;place-items:center}
 .logo{border:1px solid var(--line);border-radius:10px;background:var(--sunk);padding:16px;margin-bottom:6px}.logo img{display:block;max-width:100%;height:60px;object-fit:contain;margin:auto}
@@ -787,11 +787,17 @@ async function refine() { // 선택 기능: 지금 문구를 AI로 다듬음. �
 
 /* ════ 7-4. 실사용 컷 프롬프트와 기기 보정 ════ */
 const KIND = { studio: '깨끗하게 보정', mood: '따뜻하게 보정', detail: '디테일 확대', life: '실사용 컷' };
-/* 프리셋: c = 추천 카테고리(없으면 공통), n·d = 화면 문구, p = 장면 지시 */
+/* 프리셋: c = 추천 카테고리(없으면 공통), n·d = 화면 문구, p = 장면 지시, m = 고른 무드에 따라 덧붙일 소품과 배경 */
 const LIFE = {
   k_bag: { c: '키링', n: '가방 착용 컷', d: '아래에서 고른 무드의 가방에', p: '' },
   k_hand: { c: '키링', n: '손에 든 컷', d: '카페나 거리에서 손끝으로', p: 'One hand with natural skin tone and a casual sleeve holds the product delicately by its ring, letting it hang freely in front of a warm, blurred cafe or street background.' },
   k_pouch: { c: '키링', n: '파우치·에어팟 연출 컷', d: '단정한 책상 위에서', p: 'The product is clipped to a plain fabric pouch or a plain unbranded wireless earphone case resting on a neat desk with one or two quiet props.' },
+  k_key: { c: '키링', n: '차키·카드지갑 컷', d: '스마트키·지갑 고리에 달아 일상 속으로', p: 'The product is attached neatly to the ring of a plain, minimalist car smart key fob or a slim cardholder. The key or cardholder keeps its real size, so the product looks correctly scaled next to it. Soft natural daylight, focus on the product.', m: {
+    hip: 'Use a black key fob or a glossy black faux-leather cardholder with silver hardware, held casually in one hand or resting on a dark car console.', street: 'Use a matte black nylon cardholder with a visible woven texture, held casually in one hand outdoors or resting on a car console.', minimal: 'Use a plain key fob or a slim beige, tan or black leather cardholder resting on a warm wood table.', lovely: 'Use a slim ivory or pale pastel leather cardholder resting on a warm wood table by a window.' } },
+  k_cafe: { c: '키링', n: '카페 테이블 소품 컷', d: '음료·다이어리 옆에 무심하게 올려둔 컷', p: 'The product rests naturally on a cafe table as if just put down, its ring and beads lying in a relaxed way that still shows every part. One or two props sit beside it, partly out of frame and slightly out of focus. Angled side sunlight brings out crisp texture and small reflections. Candid editorial composition.', m: {
+    hip: 'Brushed stainless steel table, an iced americano in a clear glass and a pair of black sunglasses.', street: 'Raw concrete or dark stone table, an iced coffee in a plain takeaway cup and a coaster.', minimal: 'Light wood or pale stone table, an iced coffee on a simple coaster and a plain closed notebook.', lovely: 'Cream stone or white wood table, an iced latte and an open diary with blank, unreadable pages.' } },
+  k_phone: { c: '키링', n: '폰 케이스·거울 셀카 컷', d: '스마트폰 고리에 달아 거울 앞에서 비스듬히', p: 'The product hangs from the strap ring of a plain phone case, shot either as a slightly tilted mirror selfie or as a close handheld angle. The full dangling length is visible, with a gentle natural swing in the beads and charms while they stay sharp. A casual sleeve and one hand are visible. The phone or the crop hides the face. If it is a mirror shot, any text or print on the product still reads correctly.', m: {
+    hip: 'Black or clear phone case, black sleeve, moody indoor afternoon light.', street: 'Matte dark phone case, oversized hoodie or nylon jacket sleeve, elevator or hallway mirror.', minimal: 'Plain white, beige or clear phone case, neutral knit or shirt sleeve, a clean bright room.', lovely: 'Ivory or pale pastel phone case, soft knit or cotton sleeve, a sunlit room with warm gentle shadows.' } },
   m_book: { c: '책갈피', n: '책 끼움 컷', d: '나무 책상 위 펼친 책에', p: 'The product is tucked into an open paperback book on a wooden table, its decorative part resting visibly outside the page edge. Soft window sunlight. The book text is out of focus and unreadable.' },
   m_hand: { c: '책갈피', n: '손에 든 컷', d: '책장 옆에서 손끝으로', p: 'Fingers of one hand hold the product next to an open book page, warm indoor daylight, cozy blurred room behind. The book text is out of focus and unreadable.' },
   b_wrist: { c: '팔찌', n: '손목 착용 컷', d: '니트나 셔츠 소매와 함께', p: 'The product is worn on one relaxed wrist beside a soft knit or cotton shirt cuff in natural daylight. It follows the curve of the wrist naturally with the same bead order.' },
@@ -818,7 +824,7 @@ const ITEM_EN = { 키링: 'keyring / bag charm', 책갈피: 'bookmark', 팔찌: 
 const quote = (t, n) => str(t).replace(/["\s]+/g, ' ').slice(0, n);
 function lifePrompt(x, prs) { // 제미나이·GPT 앱에 제품 사진과 함께 붙여 넣을 글. 비어 있는 상품 정보는 뺌
   const f = x.f, n = prs.length, many = n > 1, M = BAG[bagMood(x)], moody = prs.some(p => p !== 'clean'), facts = [['Product name', f.name], ['Category', `${f.cat} (${ITEM_EN[f.cat]})`], ['Real size', f.size], ['Material', f.material], ['Color', f.color]].filter(r => str(r[1])).map(r => `- ${r[0]}: ${quote(r[1], 100)}`).join('\n');
-  const scene = pr => pr === 'custom' ? `Follow this scene request written in Korean: "${quote(x.cust, 200)}". Use it only for place, props, light and mood. It never overrides the subject lock.` : pr === 'k_bag' ? `${M.bag} Only part of the bag and a little clothing are visible.` : LIFE[pr].p, name = pr => pr === 'custom' ? '직접 입력한 상황' : LIFE[pr].n;
+  const scene = pr => pr === 'custom' ? `Follow this scene request written in Korean: "${quote(x.cust, 200)}". Use it only for place, props, light and mood. It never overrides the subject lock.` : pr === 'k_bag' ? `${M.bag} Only part of the bag and a little clothing are visible.` : LIFE[pr].p + (LIFE[pr].m ? ' ' + LIFE[pr].m[bagMood(x)] : ''), name = pr => pr === 'custom' ? '직접 입력한 상황' : LIFE[pr].n;
   return `첨부한 제품 사진을 기준으로 아래 내용에 맞는 실사용 컷 이미지${many ? ` ${n}장` : ''}을 만들어 주세요. 설명은 한국어로 짧게 해 주세요.
 
 [TASK]
@@ -832,7 +838,7 @@ ${facts}
 - Keep every charm, bead, ring, chain and connector: same count, order, placement, shape, color, transparency, pattern and metallic finish.
 - Keep any text, face or print on the product unchanged.
 - Do not add, remove, replace, simplify, restyle or beautify any part. Do not invent new charms. Do not warp, melt or merge shapes.
-- Keep its true size relative to hands, bags, books and furniture. It is a small accessory: never enlarge it for effect.
+- Keep its true size relative to hands, bags, keys, phones, cups, books and furniture. It is a small accessory: never enlarge it for effect.
 - The whole product stays visible and unobstructed. Hands, fabric or paper may touch only the attachment point or an edge.
 - Only its position, natural hanging angle and the light falling on it may change.
 
@@ -843,7 +849,7 @@ ${moody ? `
 - Mood: ${M.look}${prs.includes('custom') ? ' If this conflicts with the shop owner\'s own request, follow the request.' : ''}
 - Camera and light: ${M.cam}
 - Let only the metallic, clear or ribbon parts that already exist on the product catch subtle, realistic reflections.
-- Bags, phones, clothes and props are plain and unbranded. The product is the only charm on the bag. In a mirror shot, the phone or the crop hides the face.
+- Bags, phones, clothes and props are plain and unbranded. The product is the only charm in the picture. In a mirror shot, the phone or the crop hides the face.
 ` : ''}
 [PHOTO STYLE]
 - Looks like a real photo taken by a person: natural light, shallow depth of field around f/2.8, focus on the product.

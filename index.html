@@ -145,7 +145,8 @@ const CATS = {
   기타: { item: [''], tags: [] }
 };
 const F = { name: '', cat: '키링', item: '', size: '', material: '', color: '', weight: '', comp: '', origin: '', maker: '', mood: '', kw: '', use: '', copy: '', caution: '', memo: '' }; // copy: 직접 쓴 카피. 비어 있으면 상품명으로 만든 카피(cp)를 씀
-const BLK = { hero: '대표 사진과 소개', point: '특징', body: '본문 설명', cuts: '상세 컷', spec: '상품 정보 표', notice: '안내·주의사항' };
+const BLK = { hero: '대표 사진과 소개', body1: '본문 설명 1', point: '특징', body2: '본문 설명 2', cuts: '상세 컷', body3: '본문 설명 3', spec: '상품 정보 표', notice: '안내·주의사항' }; // 기본 순서. 본문 문단이 사이사이에 하나씩 들어감
+const paras = t => String(t ?? '').split(/\n\s*\n/).map(str).filter(Boolean);
 const ICON = {
   hand: 'M8 12V6.2a1.4 1.4 0 0 1 2.8 0V11M10.800 11V4.700a1.400 1.400 0 0 1 2.800 0V11M13.600 11V6a1.400 1.400 0 0 1 2.800 0v7.500c0 4-2 7-5.200 7-2.600 0-3.900-1.300-5.200-3.600l-1.700-3.100a1.400 1.400 0 0 1 2.400-1.400L8 14',
   spark: 'M12 3.500l2 6.500 6.500 2-6.500 2-2 6.500-2-6.500-6.500-2 6.500-2z',
@@ -193,7 +194,8 @@ function cleanDraft(o) {
   for (const k in F) f[k] = typeof o.f?.[k] === 'string' ? o.f[k].slice(0, 2000) : F[k]; if (!Object.hasOwn(CATS, f.cat)) { f.item ||= f.cat; f.cat = '기타'; }
   const arr = v => Array.isArray(v) ? v : [], pos = v => typeof v === 'number' && v >= 0 && v <= 1 ? v : .5;
   const blocks = arr(o.blocks).filter(b => ks.includes(b?.k) && !seen.has(b.k) && seen.add(b.k)).map(b => ({ k: b.k, on: b.on !== false }));
-  ks.forEach((k, i) => { if (!seen.has(k)) blocks.splice(blocks.length ? blocks.findIndex(b => b.k === ks[i - 1]) + 1 : i, 0, { k, on: true }); }); // 새로 생긴 블록은 원래 자리 뒤에 끼움
+  const bodyOff = arr(o.blocks).some(b => b?.k === 'body' && b.on === false); // 본문이 한 블록이던 예전 초안에서 꺼 둔 경우
+  ks.forEach((k, i) => { if (!seen.has(k)) blocks.splice(blocks.length ? blocks.findIndex(b => b.k === ks[i - 1]) + 1 : i, 0, { k, on: !(k.startsWith('body') && bodyOff) }); }); // 새로 생긴 블록은 원래 자리 뒤에 끼움
   return {
     id: /^d_[a-z0-9]+$/.test(o.id) ? o.id : uid('d_'), createdAt: +o.createdAt || Date.now(), updatedAt: +o.updatedAt || Date.now(), f, blocks,
     photos: arr(o.photos).filter(p => /^p_[a-z0-9]+$/.test(p?.id)).slice(0, MAXP).map(p => ({ id: p.id, x: pos(p.x), y: pos(p.y), cap: str(p.cap).slice(0, 60) })),
@@ -272,7 +274,7 @@ function wrap(t, mw, f) { // 단어 단위로 줄바꿈, 한 단어가 너무 �
   return out;
 }
 class Sec {
-  constructor(k, bg, pad = 84) { this.k = k; this.bg = bg; this.y = this.pad = pad; this.ops = []; }
+  constructor(k, bg, pad = 84) { this.k = k; this.bg = bg; this.y = this.pad = pad; this.ops = []; this.trim = 0; }
   op(f) { this.ops.push(f); } gap(n) { this.y += n; return this; }
   text(t, { s = 30, w = 400, c, x = P, mw = W - 2 * P, al = 'left', lh = 1.5, track = 0, bal = false }) {
     const f = font(s, w), even = p => { let L = wrap(p, mw, f); const n = L.length; if (n > 1) for (let m = mw - 16; m > mw / 2; m -= 16) { const q = wrap(p, m, f); if (q.length > n) break; L = q; } return L; }; // bal: 마지막 줄에 한 단어만 남지 않게 줄 길이를 고름
@@ -288,9 +290,9 @@ class Sec {
     const iw = im.naturalWidth, ih = im.naturalHeight, k = Math.max(w / iw, h / ih), sw = w / k, sh = h / k, sx = Math.min(Math.max(p.x * iw - sw / 2, 0), iw - sw), sy = Math.min(Math.max(p.y * ih - sh / 2, 0), ih - sh);
     g.save(); if (r) { g.beginPath(); g.roundRect(x, y, w, h, r); g.clip(); } g.imageSmoothingQuality = 'high'; g.drawImage(im, sx, sy, sw, sh, x, y, w, h); g.restore();
   }); }
-  end() { this.h = Math.ceil(this.y + this.pad); return this; }
+  end() { this.h = Math.ceil(this.y + this.pad - this.trim); return this; }
   render(scale = 1, c = document.createElement('canvas')) { c.width = W * scale; c.height = this.h * scale; const g = c.getContext('2d'); g.scale(scale, scale); this.paint(g); return c; }
-  paint(g) { g.fillStyle = this.bg; g.fillRect(0, 0, W, this.h); this.ops.forEach(f => f(g)); }
+  paint(g) { g.fillStyle = this.bg; g.fillRect(0, 0, W, this.h); g.save(); g.translate(0, -this.trim); this.ops.forEach(f => f(g)); g.restore(); }
 }
 const noticeOn = (x, k) => x.notice[k] ?? !!NOTICE[k][3](x.f);
 const makerOf = f => str(f.maker) || str(S.brand);
@@ -300,7 +302,9 @@ async function build(x) { // 켜진 블록을 순서대로 섹션으로 만듦
   const T = THEME[x.theme], H = HEADS[x.tone], f = x.f, im = await Promise.all(x.photos.map(p => imgOf(p.id))), ph = x.photos.map((p, i) => ({ p, im: im[i] })).filter(o => o.im), out = [];
   const head = (s, t) => s.text(t, { s: 46, w: 700, c: T.ink, lh: 1.3 }).gap(36);
   const ratio = (o, w) => x.crop ? w : Math.round(Math.min(Math.max(w * o.im.naturalHeight / o.im.naturalWidth, w * .56), w * 1.5));
+  const bodyText = (k, L, lead) => { if (!L.length) return; const s = new Sec(k, T.bg); L.forEach((t, i) => { if (i) s.gap(34); s.text(t, { s: 32, c: lead ? T.ink : T.sub, w: lead ? 600 : 400, al: 'center', lh: 1.7, bal: true, x: P + 24, mw: W - 2 * P - 48 }); }); return s; }, B = paras(x.body);
   const K = {
+    body1: () => bodyText('body1', B.slice(0, 1), true), body2: () => bodyText('body2', B.slice(1, 2)), body3: () => bodyText('body3', B.slice(2)), // 네 번째 문단부터는 3번 자리에 이어서
     hero() { // 브랜드 → 상품명 → 한 줄 카피 → 대표 사진. 비어 있는 줄은 간격까지 함께 빠짐
       const s = new Sec('hero', T.bg, 0), o = ph[0], copy = heroCopy(x), name = str(f.name), b = str(S.brand), rows = []; if (!o && !copy && !name) return;
       if (logoIm) rows.push([44, () => { const k = Math.min(S.logoH / logoIm.naturalHeight, 600 / logoIm.naturalWidth), w = logoIm.naturalWidth * k, h = logoIm.naturalHeight * k, y = s.y, im = logoIm; s.op(g => { g.imageSmoothingQuality = 'high'; g.drawImage(im, (W - w) / 2, y, w, h); }); s.gap(h); }]); // 로고: 비율을 지켜 가운데에
@@ -315,9 +319,6 @@ async function build(x) { // 켜진 블록을 순서대로 섹션으로 만듦
       L.forEach((p, i) => { if (i) s.gap(20); const y0 = s.y, at = s.ops.length, tx = P + 176, mw = W - P - 40 - tx; s.gap(38); if (p.t) s.text(p.t, { s: 36, w: 700, c: T.ink, x: tx, mw, lh: 1.35 }); if (p.d) s.gap(p.t ? 8 : 0).text(p.d, { s: 29, c: T.sub, x: tx, mw }); s.gap(38);
         const h = Math.max(s.y - y0, 176); s.y = y0 + h; const cy = y0 + h / 2; s.ops.splice(at, 0, g => { g.fillStyle = T.card; g.beginPath(); g.roundRect(P, y0, W - 2 * P, h, 24); g.fill(); g.fillStyle = T.soft; g.beginPath(); g.arc(P + 92, cy, 52, 0, 7); g.fill(); g.save(); g.translate(P + 92 - 30, cy - 30); g.scale(2.5, 2.5); g.strokeStyle = T.ac; g.lineWidth = 1.6; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(ICON[p.i])); g.restore(); });
       }); return s;
-    },
-    body() {
-      const L = str(x.body).split(/\n{2,}/).map(str).filter(Boolean); if (!L.length) return; const s = new Sec('body', T.bg, 96); L.forEach((t, i) => { if (i) s.gap(34); s.text(t, { s: 32, c: i ? T.sub : T.ink, w: i ? 400 : 600, al: 'center', lh: 1.7, bal: true, x: P + 24, mw: W - 2 * P - 48 }); }); return s;
     },
     cuts() {
       const L = ph.slice(1); if (!L.length) return; const s = new Sec('cuts', T.bg); head(s, H.cuts); const G = 16, full = W - 2 * P, half = (full - G) / 2, two = x.cols ? x.cols === 2 : L.length > 2; let i = 0;
@@ -336,7 +337,7 @@ async function build(x) { // 켜진 블록을 순서대로 섹션으로 만듦
       R.forEach((t, i) => { if (i) s.gap(18); const y = s.y; s.op(g => { g.fillStyle = T.ac; g.beginPath(); g.arc(P + 6, y + 22, 5, 0, 7); g.fill(); }); s.text(t, { s: 29, c: T.ink, x: P + 30, mw: W - 2 * P - 30 }); }); return s;
     }
   };
-  for (const b of x.blocks) if (b.on) { const s = K[b.k](); if (s) out.push(s.end()); } return out;
+  for (const b of x.blocks) if (b.on) { const s = K[b.k](), v = out.at(-1); if (!s) continue; if (v && v.bg === s.bg && v.k !== 'hero') { const n = [v, s].filter(q => q.k.startsWith('body')).length; s.trim = [0, 36, 72][n]; } out.push(s.end()); } return out; // 배경이 같은 본문과 이웃하면 위 여백을 줄여 빈칸이 겹치지 않게 함
 }
 let vT = 0, vN = 0;
 const later = () => { clearTimeout(vT); vT = setTimeout(() => drawView().catch(fail), 160); };
@@ -366,7 +367,7 @@ async function saveFiles(files) { // [{ name, blob }] → 저장했으면 true
 async function exportImg(split) {
   const L = await build(d); if (!L.length) throw Error('저장할 내용이 없어요. 사진이나 상품명을 먼저 넣어 주세요.');
   const k = S.scale, type = S.fmt === 'png' ? 'image/png' : 'image/jpeg', base = safeName(d.f.name), files = [], H = L.reduce((a, s) => a + s.h, 0);
-  if (split) for (const [i, s] of L.entries()) { const c = s.render(k); files.push({ name: `${base}_${String(i + 1).padStart(2, '0')}_${BLK[s.k].replace(/[^\p{L}]+/gu, '')}.${S.fmt}`, blob: await toBlob(c, type, .93) }); c.width = c.height = 0; }
+  if (split) for (const [i, s] of L.entries()) { const c = s.render(k); files.push({ name: `${base}_${String(i + 1).padStart(2, '0')}_${BLK[s.k].replace(/[^\p{L}\p{N}]+/gu, '')}.${S.fmt}`, blob: await toBlob(c, type, .93) }); c.width = c.height = 0; }
   else { // 아이폰 Safari의 캔버스 한계(약 1,677만 화소)를 넘으면 빈 이미지가 되므로 미리 막음
     if (W * k * H * k > 16777216) throw Error(`한 장으로 만들기에는 너무 길어요(${nf(W * k)}×${nf(H * k)}px). ${k > 1 ? '860px로 바꾸거나 ' : ''}‘섹션별로 저장’을 이용해 주세요.`);
     const c = document.createElement('canvas'); c.width = W * k; c.height = H * k; const g = c.getContext('2d'); g.scale(k, k); for (const s of L) { g.save(); s.paint(g); g.restore(); g.translate(0, s.h); }
@@ -775,7 +776,7 @@ async function refine() { // 선택 기능: 지금 문구를 AI로 다듬음. �
   if (compBusy) return; if (!AI.key) { compErr = 'nokey'; return drawText(); } if (!d.points.length && !str(d.body)) composeLocal(true);
   const D = d, tone = D.tone, f = D.f; compBusy = true; compErr = ''; drawText();
   try {
-    const facts = [['상품명', f.name], ['품목', itemOf(f) || f.cat], ['사이즈', f.size], ['재질', f.material], ['색상', f.color], ['무게', f.weight], ['구성', f.comp], ['무드', f.mood], ['키워드', f.kw]].filter(r => str(r[1])).map(r => `- ${r[0]}: ${str(r[1])}`).join('\n'), now = { hero: heroCopy(D), cards: D.points.map(p => ({ title: p.t, desc: p.d })), body: D.body.split(/\n{2,}/).map(str).filter(Boolean) };
+    const facts = [['상품명', f.name], ['품목', itemOf(f) || f.cat], ['사이즈', f.size], ['재질', f.material], ['색상', f.color], ['무게', f.weight], ['구성', f.comp], ['무드', f.mood], ['키워드', f.kw]].filter(r => str(r[1])).map(r => `- ${r[0]}: ${str(r[1])}`).join('\n'), now = { hero: heroCopy(D), cards: D.points.map(p => ({ title: p.t, desc: p.d })), body: paras(D.body) };
     const j = await aiSend('/interactions', { model: AI.text, store: false, input: `당신은 한국 핸드메이드 소품 스토어의 상세페이지 문구를 다듬는 편집자입니다. 아래 문구의 뜻을 지키면서 더 자연스럽게 고쳐 주세요.\n\n상품 정보\n${facts}\n\n지금 문구(JSON)\n${JSON.stringify(now)}\n\n규칙\n- 말투: ${TONE_RULE[tone]}\n- 상품 정보와 지금 문구에 없는 사실(재질, 크기, 인증, 원산지, 후기, 내구성)은 더하지 마세요.\n- 최고, 1위, 최저가, 특가, 무료배송 같은 홍보 표현은 쓰지 마세요.\n- 카드 개수와 순서, 문단 개수는 그대로 두세요. 카피는 32자, 카드 제목은 20자, 설명은 70자 이내로 쓰세요.\n\n설명 없이 같은 모양의 JSON만 출력하세요.\n{"hero":"","cards":[{"title":"","desc":""}],"body":[""]}` }, { ms: 60000 });
     let text = ''; walk(outOf(j), o => { if (o.type === 'text' && typeof o.text === 'string') text += o.text; }); let o; try { o = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch { throw sbErr('req', 'AI 답변을 읽지 못했어요. 다시 시도해 주세요.'); }
     const fx = (v, n) => { let t = typeof v === 'string' ? v.trim().slice(0, n) : ''; if (tone === 'plain') t = noEmoji(t); return PROMO.test(t) ? '' : t; }, C = Array.isArray(o.cards) ? o.cards : [], B = (Array.isArray(o.body) ? o.body : []).map(x => fx(x, 400)).filter(Boolean), hero = fx(o.hero, 40);
@@ -994,7 +995,7 @@ function compPanel() {
   const any = d.points.length || str(d.body), un = undoC?.id === d.id;
   return `<section class="panel"><h2>상세페이지 문구 조합</h2><div class="tone" role="group" aria-label="말투 선택">${Object.entries(TONES).map(([k, n]) => `<button data-a="tone" data-v="${k}" aria-pressed="${d.tone === k}">${n}</button>`).join('')}</div>
   <div class="btns f" style="margin-top:10px"><button class="btn p" data-a="compose">문구 즉시 조합</button><button class="btn" data-a="shuffle">다른 조합 보기</button></div>${toneMsg ? `<p class="note" role="status" style="margin-top:8px">${toneMsg}</p>` : ''}
-  ${any ? `<label style="display:block;margin-top:14px"><span class="lab">본문 설명 (빈 줄로 문단을 나눠요)</span><textarea class="in" id="bodyI" data-body style="min-height:210px">${esc(d.body)}</textarea></label><p class="sub sm" style="margin-top:6px">특징 카드는 바로 아래 ‘특징’에서 고쳐요. 실제 상품과 다른 내용은 꼭 고쳐 주세요.</p>` : '<p class="sub sm" style="margin-top:8px">상품명, 사이즈, 재질, 색상을 넣어 아래 특징과 본문을 바로 만들어요.</p>'}
+  ${any ? `<label style="display:block;margin-top:14px"><span class="lab">본문 설명 (빈 줄로 나눈 문단이 이미지 세 곳에 나뉘어 들어가요)</span><textarea class="in" id="bodyI" data-body style="min-height:210px">${esc(d.body)}</textarea></label><p class="sub sm" style="margin-top:6px">특징 카드는 바로 아래 ‘특징’에서 고쳐요. 실제 상품과 다른 내용은 꼭 고쳐 주세요.</p>` : '<p class="sub sm" style="margin-top:8px">상품명, 사이즈, 재질, 색상을 넣어 아래 특징과 본문을 바로 만들어요.</p>'}
   <div class="btns f" style="margin-top:10px"><button class="btn" data-a="refine" style="flex-basis:100%"${compBusy ? ' disabled' : ''}>${compBusy ? '다듬는 중이에요…' : 'AI로 자연스럽게 다듬기 (선택)'}</button>${un ? '<button class="btn" data-a="undoC">되돌리기</button>' : ''}</div>${compErr === 'nokey' ? `<div style="margin-top:8px">${keyNote('AI로 다듬으려면 Gemini API 키가 필요해요. 키가 없어도 문구 조합은 모두 쓸 수 있어요.')}</div>` : compErr ? `<p class="note err" role="status" style="margin-top:8px">${esc(compErr)}</p>` : ''}</section>`;
 }
 const cnt = v => { const w = nameWarn(v); return `<span class="${w ? 'over' : 'sub'}">${v.length}/${NAME_MAX}자${w ? ' · ' + w : ''}</span>`; };

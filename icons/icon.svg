@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="LotPage 랏페이지">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A6E8D8"/><stop offset="1" stop-color="#6FD3BC"/></linearGradient></defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g fill="none" stroke="#1E293B" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M112 158V354H190" stroke-width="54"/>
+    <rect x="262" y="140" width="146" height="232" rx="30" stroke-width="36" fill="#FFF8E1"/>
+    <path d="M304 296H366M304 330H342" stroke-width="16"/>
+  </g>
+  <circle cx="335" cy="222" r="36" fill="#FF6B8A"/><circle cx="335" cy="222" r="12" fill="#FFF8E1"/>
+  <circle cx="196" cy="262" r="32" fill="#FFD21F"/><circle cx="196" cy="262" r="11" fill="#FFF8E1"/>
+</svg>

@@ -201,7 +201,7 @@ function cleanDraft(o) {
     notice: Object.fromEntries(Object.keys(NOTICE).filter(k => typeof o.notice?.[k] === 'boolean').map(k => [k, o.notice[k]])),
     theme: Object.hasOwn(THEME, o.theme) ? o.theme : 'white', cols: [1, 2].includes(o.cols) ? o.cols : 0, crop: o.crop === true,
     ns: +o.ns || 0, cs: +o.cs || 0, cp: o.cp === -1 ? -1 : 0, hg: /^[가-힣]+:[cg]\d$/.test(o.hg) ? o.hg : '', catSet: o.catSet === true, from: str(o.from), tone: o.tone === 'cute' ? 'cute' : 'plain', ph: +o.ph || 0, copyG: o.copyG === true, body: (typeof o.body === 'string' ? o.body : arr(o.bul).map(str).join('\n')).slice(0, 2000), bodyG: GEN.test(o.bodyG) ? o.bodyG : '',
-    shots: arr(o.shots).filter(p => /^p_[a-z0-9]+$/.test(p?.id)).slice(0, 16).map(p => { const old = p.ai === true && !p.pr ? { studio: 'clean', mood: 'window' }[p.k] : ''; return { id: p.id, k: ['studio', 'mood', 'detail', 'life'].includes(p.k) ? p.k : 'orig', ai: p.ai === true, pr: p.pr === 'custom' || Object.hasOwn(LIFE, str(p.pr)) ? p.pr : old || '', cp: str(p.cp).slice(0, 200), src: str(p.src) }; }), cust: str(o.cust).slice(0, 200), names: [0, 1, 2].map(i => typeof o.names?.[i] === 'string' ? o.names[i] : null), tagOff: arr(o.tagOff).map(str), tagAdd: arr(o.tagAdd).map(str).filter(Boolean), src: str(o.src)
+    shots: arr(o.shots).filter(p => /^p_[a-z0-9]+$/.test(p?.id)).slice(0, 16).map(p => { const old = p.ai === true && !p.pr ? { studio: 'clean', mood: 'window' }[p.k] : ''; return { id: p.id, k: ['studio', 'mood', 'detail', 'life'].includes(p.k) ? p.k : 'orig', ai: p.ai === true, pr: p.pr === 'custom' || Object.hasOwn(LIFE, str(p.pr)) ? p.pr : old || '', cp: str(p.cp).slice(0, 200), src: str(p.src) }; }), cust: str(o.cust).slice(0, 200), bag: Object.hasOwn(BAG, str(o.bag)) ? o.bag : 'auto', names: [0, 1, 2].map(i => typeof o.names?.[i] === 'string' ? o.names[i] : null), tagOff: arr(o.tagOff).map(str), tagAdd: arr(o.tagAdd).map(str).filter(Boolean), src: str(o.src)
   };
 }
 const idsOf = x => [...x.photos, ...x.shots].map(p => p.id);
@@ -787,7 +787,7 @@ async function refine() { // 선택 기능: 지금 문구를 AI로 다듬음. �
 const KIND = { studio: '깨끗하게 보정', mood: '따뜻하게 보정', detail: '디테일 확대', life: '실사용 컷' };
 /* 프리셋: c = 추천 카테고리(없으면 공통), n·d = 화면 문구, p = 장면 지시 */
 const LIFE = {
-  k_bag: { c: '키링', n: '가방 착용 컷', d: '캔버스 백에 달고 야외에서', p: 'The product hangs from the strap ring of a natural canvas tote bag or a small leather bag, worn casually at hip height outdoors. Soft daylight, blurred street or park greenery behind. Only part of the bag and a little plain clothing are visible.' },
+  k_bag: { c: '키링', n: '가방 착용 컷', d: '아래에서 고른 무드의 가방에', p: '' },
   k_hand: { c: '키링', n: '손에 든 컷', d: '카페나 거리에서 손끝으로', p: 'One hand with natural skin tone and a casual sleeve holds the product delicately by its ring, letting it hang freely in front of a warm, blurred cafe or street background.' },
   k_pouch: { c: '키링', n: '파우치·에어팟 연출 컷', d: '단정한 책상 위에서', p: 'The product is clipped to a plain fabric pouch or a plain unbranded wireless earphone case resting on a neat desk with one or two quiet props.' },
   m_book: { c: '책갈피', n: '책 끼움 컷', d: '나무 책상 위 펼친 책에', p: 'The product is tucked into an open paperback book on a wooden table, its decorative part resting visibly outside the page edge. Soft window sunlight. The book text is out of focus and unreadable.' },
@@ -800,12 +800,23 @@ const LIFE = {
   window: { n: '자연광 창가 컷', d: '밝은 테이블과 잎 그림자', p: 'The product lies on a bright beige or white table with soft dappled window sunlight and gentle leaf shadows.' },
   clean: { n: '스튜디오 클린 컷', d: '대표 사진에 좋은 깨끗한 배경', p: 'The product alone on a clean minimalist off-white background with a soft natural contact shadow. No props and no hands. Even, soft daylight.' }
 };
+/* 가방 무드: bag = 가방 착용 컷의 장면 전체, look = 다른 실사용 컷에 더할 분위기, cam = 카메라와 빛 */
+const BAG = {
+  hip: { n: '힙·키치 (Y2K)', bag: 'The product is clipped to the strap ring or zipper of a vintage black faux-leather shoulder bag with softly creased texture and silver hardware (use a washed dark denim bag with silver hardware instead if the product itself is mostly black, so it stands out). The bag is worn close to the body with a simple monochrome outfit. Shot as a close-up mirror selfie cropped from chest to hip, or in moody late-afternoon street or cafe light.', look: 'Y2K, slightly kitschy and cool: black, washed denim and silver accents, a lived-in urban or cafe setting.', cam: 'Candid mirror-selfie or close side angle, moody soft afternoon light with gentle contrast and a hint of film grain.' },
+  street: { n: '스트리트·캐주얼', bag: 'The product hangs from the zipper pull or strap of a matte black nylon messenger bag or backpack with visible woven nylon texture. The wearer is walking past a brick or concrete wall, seen from the side or back, in casual streetwear. The product swings slightly but stays sharp.', look: 'Casual street mood: matte nylon, concrete, brick and denim, relaxed everyday styling.', cam: 'Candid walking-snap feel from hip height, open-shade daylight, natural motion in the background only.' },
+  minimal: { n: '미니멀·데일리', bag: 'The product hangs from the handle ring of a clean, structured cream, beige or black leather bag, or a plain canvas tote (choose the one that contrasts best with the product). The outfit is simple and neutral, the background is an uncluttered bright wall or quiet street.', look: 'Minimal and refined: cream, beige and soft neutrals, few props, tidy surfaces.', cam: 'Balanced editorial framing at eye level with the product, bright soft daylight, clean gentle shadows.' },
+  lovely: { n: '러블리·감성', bag: 'The product is attached to a soft ivory or pale pastel quilted pouch or a chunky knit bag resting on a sunlit window-side cafe table. A cup or a small flower may appear far out of focus. The quilting or knit texture is clearly visible.', look: 'Soft and romantic: ivory, cream and pale pastels, knit, cotton and lace textures.', cam: 'Close three-quarter angle, warm dappled window sunlight with gentle shadows and a soft, airy film look.' }
+};
+/* 자동: 상품명·키워드·색상·무드에 든 단어 수로 고르고, 같으면 힙·키치를 먼저 */
+const BAG_RE = { hip: /블랙|검정|검은|실버|은색|메탈|체인|고양이|냥이|별|스타|하트|키치|시크|펑크|Y2K|힙|(?:^|[\s,])락(?:[\s,]|시크|스타|$)/gi, lovely: /파스텔|리본|꽃|플라워|튤립|벚꽃|핑크|분홍|라벤더|연보라|아이보리|크림|레이스|러블리|사랑스|토끼|몽환/g };
+const autoBag = f => { const t = [f.name, f.kw, f.color, f.mood].join(', '), n = k => (t.match(BAG_RE[k]) || []).length, h = n('hip'), l = n('lovely'); return !h && !l ? 'minimal' : h >= l ? 'hip' : 'lovely'; };
+const bagMood = x => Object.hasOwn(BAG, x.bag) ? x.bag : autoBag(x.f);
 const LIFE_MAX = 4, lifeIds = cat => [...Object.keys(LIFE).filter(k => LIFE[k].c === cat), 'window', 'clean'];
 const ITEM_EN = { 키링: 'keyring / bag charm', 책갈피: 'bookmark', 팔찌: 'bracelet', 목걸이: 'necklace', 폰스트랩: 'phone strap', 부자재: 'craft component', 기타: 'small handmade accessory' };
 const quote = (t, n) => str(t).replace(/["\s]+/g, ' ').slice(0, n);
 function lifePrompt(x, prs) { // 제미나이·GPT 앱에 제품 사진과 함께 붙여 넣을 글. 비어 있는 상품 정보는 뺌
-  const f = x.f, n = prs.length, many = n > 1, facts = [['Product name', f.name], ['Category', `${f.cat} (${ITEM_EN[f.cat]})`], ['Real size', f.size], ['Material', f.material], ['Color', f.color]].filter(r => str(r[1])).map(r => `- ${r[0]}: ${quote(r[1], 100)}`).join('\n');
-  const scene = pr => pr === 'custom' ? `Follow this scene request written in Korean: "${quote(x.cust, 200)}". Use it only for place, props, light and mood. It never overrides the subject lock.` : LIFE[pr].p, name = pr => pr === 'custom' ? '직접 입력한 상황' : LIFE[pr].n;
+  const f = x.f, n = prs.length, many = n > 1, M = BAG[bagMood(x)], moody = prs.some(p => p !== 'clean'), facts = [['Product name', f.name], ['Category', `${f.cat} (${ITEM_EN[f.cat]})`], ['Real size', f.size], ['Material', f.material], ['Color', f.color]].filter(r => str(r[1])).map(r => `- ${r[0]}: ${quote(r[1], 100)}`).join('\n');
+  const scene = pr => pr === 'custom' ? `Follow this scene request written in Korean: "${quote(x.cust, 200)}". Use it only for place, props, light and mood. It never overrides the subject lock.` : pr === 'k_bag' ? `${M.bag} Only part of the bag and a little clothing are visible.` : LIFE[pr].p, name = pr => pr === 'custom' ? '직접 입력한 상황' : LIFE[pr].n;
   return `첨부한 제품 사진을 기준으로 아래 내용에 맞는 실사용 컷 이미지${many ? ` ${n}장` : ''}을 만들어 주세요. 설명은 한국어로 짧게 해 주세요.
 
 [TASK]
@@ -825,9 +836,15 @@ ${facts}
 
 [${many ? 'SCENES' : 'SCENE'}]
 ${prs.map((p, i) => `${many ? i + 1 + '. ' : ''}${name(p)}: ${scene(p)}`).join('\n')}
-
+${moody ? `
+[MOOD AND CAMERA]${prs.includes('clean') ? ' (does not apply to the studio clean scene)' : ''}
+- Mood: ${M.look}${prs.includes('custom') ? ' If this conflicts with the shop owner\'s own request, follow the request.' : ''}
+- Camera and light: ${M.cam}
+- Let only the metallic, clear or ribbon parts that already exist on the product catch subtle, realistic reflections.
+- Bags, phones, clothes and props are plain and unbranded. The product is the only charm on the bag. In a mirror shot, the phone or the crop hides the face.
+` : ''}
 [PHOTO STYLE]
-- Looks like a real photo taken by a person: natural daylight, shallow depth of field around f/2.8, focus on the product.
+- Looks like a real photo taken by a person: natural light, shallow depth of field around f/2.8, focus on the product.
 - Authentic textures such as linen, canvas, skin and wood grain, with slight filmic softness and true-to-life colors.
 - Not a 3D render, not glossy, not a sterile stock photo, no heavy filter or color cast on the product.
 - Any hand or wrist is anatomically natural with ordinary skin texture. Never show a face.
@@ -870,11 +887,13 @@ function drawShots() {
   if (key !== lifeKey) { lifeKey = key; lifeSel = new Set(str(d.cust) ? [ids[0], 'custom'] : [ids[0]]); }
   const card = k => `<button data-a="life" data-v="${k}" aria-pressed="${lifeSel.has(k)}"><b>${LIFE[k].n}</b><span>${LIFE[k].d}</span></button>`, rec = ids.filter(k => LIFE[k].c), made = d.shots.some(s => s.k !== 'orig');
   b.innerHTML = `<h2>실사용 컷 프롬프트 <small>최대 ${LIFE_MAX}컷</small></h2>${rec.length ? `<p class="lab">${esc(d.f.cat)} 추천</p><div class="life">${rec.map(card).join('')}</div>` : ''}<p class="lab"${rec.length ? ' style="margin-top:10px"' : ''}>공통 무드</p><div class="life">${ids.filter(k => !LIFE[k].c).map(card).join('')}</div>
+  <p class="lab" style="margin-top:10px">분위기 / 가방 무드</p>${seg('bag', [['auto', '자동 (상품 색상·이름 기반)'], ...Object.entries(BAG).map(([k, m]) => [k, m.n])], d.bag)}<p class="sub sm" id="bagAuto" style="margin-top:6px"></p>
   <label style="display:block;margin-top:10px"><span class="lab">직접 상황 입력</span><input class="in" id="f_cust" data-cust value="${esc(d.cust)}" maxlength="200" placeholder="예: 데님 에코백에 달고 햇살 비치는 오후 카페" autocomplete="off"></label>
   <button class="btn p" id="lifeGo" data-a="lifeGo" style="width:100%;margin-top:10px"></button><p class="note warn" id="lifeMsg" role="status" style="margin-top:8px" hidden></p>
   ${made ? `<p class="lab" style="margin-top:14px">만든 컷</p><div class="shots">${d.shots.map(s => { const i = d.photos.findIndex(p => p.id === s.id), n = esc(shotName(s)); return `<div class="sh"><div class="im"><img data-p="${s.id}" alt="${n}"><span>${n}${s.ai ? ' · AI' : ''}</span><button class="dx" data-a="rmShot" data-id="${s.id}" aria-label="${n} 삭제">${svg('M6 6l12 12M18 6L6 18')}</button></div><button data-a="useShot" data-id="${s.id}" data-v="hero" aria-pressed="${i === 0}">${i === 0 ? '대표 컷으로 쓰는 중' : '대표 컷으로 사용'}</button><button data-a="useShot" data-id="${s.id}" data-v="cut" aria-pressed="${i > 0}">${i > 0 ? '상세 그리드에 있음' : '상세 그리드에 추가'}</button><button data-a="dlShot" data-id="${s.id}">원본만 다운로드</button></div>`; }).join('')}</div>` : ''}
-  ${from ? `<div class="sec"><h3>기기에서 보정</h3><p class="sub sm" style="margin-bottom:8px">밝기, 색감, 구도만 바꿔요. 배경은 그대로예요.</p>${S_.length > 1 ? `<div class="srcs">${S_.map(id => `<button data-a="from" data-id="${id}" aria-pressed="${id === from}" aria-label="이 사진으로 보정"><img data-p="${id}" alt=""></button>`).join('')}</div>` : ''}<div class="btns f">${['studio', 'mood', 'detail'].map(k => `<button class="btn" data-a="edit" data-v="${k}">${KIND[k]}</button>`).join('')}</div></div>` : ''}`; fillImgs(b); lifeBtn();
+  ${from ? `<div class="sec"><h3>기기에서 보정</h3><p class="sub sm" style="margin-bottom:8px">밝기, 색감, 구도만 바꿔요. 배경은 그대로예요.</p>${S_.length > 1 ? `<div class="srcs">${S_.map(id => `<button data-a="from" data-id="${id}" aria-pressed="${id === from}" aria-label="이 사진으로 보정"><img data-p="${id}" alt=""></button>`).join('')}</div>` : ''}<div class="btns f">${['studio', 'mood', 'detail'].map(k => `<button class="btn" data-a="edit" data-v="${k}">${KIND[k]}</button>`).join('')}</div></div>` : ''}`; fillImgs(b); lifeBtn(); bagHint();
 }
+const bagHint = () => { const e = $('#bagAuto'); if (e) { e.hidden = d.bag !== 'auto'; e.textContent = `지금은 ‘${BAG[autoBag(d.f)].n}’ 무드로 만들어요.`; } };
 const keyNote = t => `<div class="note warn"><p>${t}</p><button class="btn" style="margin-top:8px" data-a="goKey">설정에서 키 입력</button></div>`;
 /* 기기 보정 창 */
 let ed = null; const SL = { b: ['밝기', -50, 50, 1], c: ['대비', -50, 50, 1], w: ['따뜻함', -50, 50, 1], s: ['선명도', 0, 100, 5], z: ['확대', 1, 5, .1] };
@@ -922,7 +941,7 @@ function drawPts() {
     + (d.points.length < 3 ? `<p class="lab">상품에 맞는 것만 골라 넣고 문구를 다듬으세요.</p><div class="chips">${PHRASE_BANK[bankOf(d.f.cat)][d.tone].cards.map((p, i) => { const n = fillT(p[1], d.f); return d.points.some(q => q.t === n) ? '' : `<button data-a="ptAdd" data-i="${i}">${esc(n)}</button>`; }).join('')}<button data-a="ptAdd" data-i="-1">직접 쓰기</button></div>` : '');
 }
 const drawNtc = () => { const b = $('#ntc'); if (b) b.innerHTML = Object.entries(NOTICE).map(([k, v]) => `<label class="ck"><input type="checkbox" data-n="${k}"${noticeOn(d, k) ? ' checked' : ''}><span>${v[0]}</span><small class="bd y"${v[3](d.f) ? '' : ' hidden'}>추천</small></label>`).join(''); };
-const drawSoft = () => { document.querySelectorAll('#ntc input').forEach(i => { i.checked = noticeOn(d, i.dataset.n); i.parentNode.querySelector('.bd').hidden = !NOTICE[i.dataset.n][3](d.f); }); };
+const drawSoft = () => { bagHint(); document.querySelectorAll('#ntc input').forEach(i => { i.checked = noticeOn(d, i.dataset.n); i.parentNode.querySelector('.bd').hidden = !NOTICE[i.dataset.n][3](d.f); }); };
 const seg = (a, L, cur) => `<div class="seg">${L.map(([v, t, c]) => `<button data-a="${a}" data-v="${v}" aria-pressed="${String(v) === String(cur)}">${c ? `<i style="background:${c}"></i>` : ''}${t}</button>`).join('')}</div>`;
 function drawOut() {
   $('#pOut').innerHTML = `<section class="panel"><h2>테마</h2>${seg('theme', Object.entries(THEME).map(([k, t]) => [k, t.n, t.alt]), d.theme)}</section>
@@ -1017,7 +1036,7 @@ const A = {
   aiTest: async (e, ev, el) => { const key = str($('#aiK').value), base = $('#aiB').value; if (!key) { setMsg.ai = ['키를 먼저 입력해 주세요.', 1]; return drawSet(); } el.disabled = true; el.textContent = '확인 중…'; try { const L = await aiModels(key, base); setMsg.ai = ['연결됐어요. 쓸 수 있는 모델을 목록에 넣었어요.' + (key === AI.key ? '' : ' 저장을 눌러야 키가 저장돼요.')]; AI.lists = L; if (AI.key) saveAI(); for (const [k, id] of [['text', '#aiT']]) if (L[k].length && !L[k].includes($(id).value)) setMsg.ai = [`연결됐어요. 다만 지금 고른 모델(${$(id).value})이 목록에 없으니 다른 모델을 골라 저장해 주세요.`, 1]; } catch (x) { setMsg.ai = [x.message, 1]; } const v = ['#aiT', '#aiB'].map(i => $(i).value); drawSet(); $('#aiK').value = key; ['#aiT', '#aiB'].forEach((i, n) => { $(i).value = v[n]; }); },
   aiDel: async () => { if (!await ask('API 키를 삭제할까요?', '<p>이 브라우저에 저장한 키를 지워요. Google에 만든 키는 그대로 남아요.</p>', '삭제', true)) return; localStorage.removeItem(K_AI); AI = { ...AI0 }; setMsg.ai = ['키를 삭제했어요.']; drawSet(); },
   from: e => { d.from = e.id; touch(); drawShots(); }, life: e => { if (lifeSel.has(e.v)) lifeSel.delete(e.v); else { if (picked().length >= LIFE_MAX) throw Error(`한 번에 ${LIFE_MAX}컷까지 고를 수 있어요.`); lifeSel.add(e.v); } drawShots(); },
-  lifeGo: copyLife, dlShot: async e => { const s = d.shots.find(x => x.id === e.id), p = await get('photos', e.id); if (!p) throw Error('사진을 찾지 못했어요.'); if (await saveFiles([{ name: `${safeName(d.f.name)}_${safeName(shotName(s))}.jpg`, blob: new Blob([p.data], { type: 'image/jpeg' }) }])) toast('사진 원본을 저장했어요.'); }, edit: e => editSheet(e.v),
+  bag: e => { d.bag = e.v; touch(); drawShots(); }, lifeGo: copyLife, dlShot: async e => { const s = d.shots.find(x => x.id === e.id), p = await get('photos', e.id); if (!p) throw Error('사진을 찾지 못했어요.'); if (await saveFiles([{ name: `${safeName(d.f.name)}_${safeName(shotName(s))}.jpg`, blob: new Blob([p.data], { type: 'image/jpeg' }) }])) toast('사진 원본을 저장했어요.'); }, edit: e => editSheet(e.v),
   edTap: (e, ev, el) => { const r = el.getBoundingClientRect(), o = ed.o, h = .5 / o.z, c = v => Math.min(1 - h, Math.max(h, v)); o.x = c(c(o.x) - h + (ev.clientX - r.left) / r.width / o.z); o.y = c(c(o.y) - h + (ev.clientY - r.top) / r.height / o.z); edDraw(); },
   edSave: async () => { await addShot(d, await toBlob(tone(ed.im, ed.o, ed.a, 1600), 'image/jpeg', .92), ed.k); shotMsg = ''; $('#dlg').close(); drawShots(); toast('컷을 만들었어요. 대표나 상세에 넣어 주세요.'); },
   useShot: async e => { const P_ = d.photos, i = P_.findIndex(p => p.id === e.id), keep = p => { if (!d.shots.some(s => s.id === p.id)) d.shots.unshift({ id: p.id, k: 'orig', ai: false, pr: '', cp: '', src: '' }); }, nw = i < 0 ? { id: e.id, x: .5, y: .5, cap: '' } : P_[i];

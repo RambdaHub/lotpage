@@ -273,8 +273,16 @@ function wrap(t, mw, f) { // 단어 단위로 줄바꿈, 한 단어가 너무 �
   }
   return out;
 }
+/* 여백은 모두 여기서 조절 (860px 기준, 휴대폰 화면에서는 절반 이하로 보임) */
+const SP = {
+  heroTop: 130, brand: 32, name: 22, heroPhoto: 80,        // 브랜드 위 / 브랜드→상품명 / 상품명→카피 / 글→대표 사진
+  body: 100, bodyLh: 1.85, para: 48, bodyJoin: 100,        // 본문 위아래 / 줄 간격 / 한 자리에 문단이 여럿일 때 / 본문끼리 바로 이웃할 때 줄일 여백
+  head: 44, point: 100, card: 26, cardIn: 44,              // 제목 아래 / 특징 위아래 / 카드 사이 / 카드 안쪽
+  cuts: 96, photo: 42, photoCap: 54, col: 24,              // 상세 컷 위아래 / 사진 위아래 간격 / 설명이 있을 때 / 2열 좌우 간격
+  spec: 100, row: 32, noticeTop: 92, noticeBottom: 110, li: 26   // 상품 정보 위아래 / 표 줄 안쪽 / 안내 위·아래 / 안내 항목 사이
+};
 class Sec {
-  constructor(k, bg, pad = 84) { this.k = k; this.bg = bg; this.y = this.pad = pad; this.ops = []; this.trim = 0; }
+  constructor(k, bg, pad = 84, bottom = pad) { this.bottom = bottom; this.k = k; this.bg = bg; this.y = this.pad = pad; this.ops = []; this.trim = 0; }
   op(f) { this.ops.push(f); } gap(n) { this.y += n; return this; }
   text(t, { s = 30, w = 400, c, x = P, mw = W - 2 * P, al = 'left', lh = 1.5, track = 0, bal = false }) {
     const f = font(s, w), even = p => { let L = wrap(p, mw, f); const n = L.length; if (n > 1) for (let m = mw - 16; m > mw / 2; m -= 16) { const q = wrap(p, m, f); if (q.length > n) break; L = q; } return L; }; // bal: 마지막 줄에 한 단어만 남지 않게 줄 길이를 고름
@@ -290,7 +298,7 @@ class Sec {
     const iw = im.naturalWidth, ih = im.naturalHeight, k = Math.max(w / iw, h / ih), sw = w / k, sh = h / k, sx = Math.min(Math.max(p.x * iw - sw / 2, 0), iw - sw), sy = Math.min(Math.max(p.y * ih - sh / 2, 0), ih - sh);
     g.save(); if (r) { g.beginPath(); g.roundRect(x, y, w, h, r); g.clip(); } g.imageSmoothingQuality = 'high'; g.drawImage(im, sx, sy, sw, sh, x, y, w, h); g.restore();
   }); }
-  end() { this.h = Math.ceil(this.y + this.pad - this.trim); return this; }
+  end() { this.h = Math.ceil(this.y + this.bottom - this.trim); return this; }
   render(scale = 1, c = document.createElement('canvas')) { c.width = W * scale; c.height = this.h * scale; const g = c.getContext('2d'); g.scale(scale, scale); this.paint(g); return c; }
   paint(g) { g.fillStyle = this.bg; g.fillRect(0, 0, W, this.h); g.save(); g.translate(0, -this.trim); this.ops.forEach(f => f(g)); g.restore(); }
 }
@@ -300,44 +308,44 @@ const specRows = f => [['상품명', f.name], ['사이즈', f.size], ['재질', 
 const noticeRows = x => [...Object.keys(NOTICE).filter(k => noticeOn(x, k)).map(k => NOTICE[k][x.tone === 'cute' ? 2 : 1]), ...str(x.f.caution).split('\n').map(str).filter(Boolean)];
 async function build(x) { // 켜진 블록을 순서대로 섹션으로 만듦
   const T = THEME[x.theme], H = HEADS[x.tone], f = x.f, im = await Promise.all(x.photos.map(p => imgOf(p.id))), ph = x.photos.map((p, i) => ({ p, im: im[i] })).filter(o => o.im), out = [];
-  const head = (s, t) => s.text(t, { s: 46, w: 700, c: T.ink, lh: 1.3 }).gap(36);
+  const head = (s, t) => s.text(t, { s: 46, w: 700, c: T.ink, lh: 1.3 }).gap(SP.head);
   const ratio = (o, w) => x.crop ? w : Math.round(Math.min(Math.max(w * o.im.naturalHeight / o.im.naturalWidth, w * .56), w * 1.5));
-  const bodyText = (k, L, lead) => { if (!L.length) return; const s = new Sec(k, T.bg); L.forEach((t, i) => { if (i) s.gap(34); s.text(t, { s: 32, c: lead ? T.ink : T.sub, w: lead ? 600 : 400, al: 'center', lh: 1.7, bal: true, x: P + 24, mw: W - 2 * P - 48 }); }); return s; }, B = paras(x.body);
+  const bodyText = (k, L, lead) => { if (!L.length) return; const s = new Sec(k, T.bg, SP.body); L.forEach((t, i) => { if (i) s.gap(SP.para); s.text(t, { s: 32, c: lead ? T.ink : T.sub, w: lead ? 600 : 400, al: 'center', lh: SP.bodyLh, bal: true, x: P + 24, mw: W - 2 * P - 48 }); }); return s; }, B = paras(x.body);
   const K = {
     body1: () => bodyText('body1', B.slice(0, 1), true), body2: () => bodyText('body2', B.slice(1, 2)), body3: () => bodyText('body3', B.slice(2)), // 네 번째 문단부터는 3번 자리에 이어서
     hero() { // 브랜드 → 상품명 → 한 줄 카피 → 대표 사진. 비어 있는 줄은 간격까지 함께 빠짐
       const s = new Sec('hero', T.bg, 0), o = ph[0], copy = heroCopy(x), name = str(f.name), b = str(S.brand), rows = []; if (!o && !copy && !name) return;
-      if (logoIm) rows.push([44, () => { const k = Math.min(S.logoH / logoIm.naturalHeight, 600 / logoIm.naturalWidth), w = logoIm.naturalWidth * k, h = logoIm.naturalHeight * k, y = s.y, im = logoIm; s.op(g => { g.imageSmoothingQuality = 'high'; g.drawImage(im, (W - w) / 2, y, w, h); }); s.gap(h); }]); // 로고: 비율을 지켜 가운데에
-      else if (b) rows.push([34, () => s.text(b, { s: 30, w: 700, c: T.ac, al: 'center', track: 7 })]);
-      if (name) rows.push([24, () => { const n = noEmoji(name).length; s.text(name, { s: n > 26 ? 50 : n > 16 ? 56 : 64, w: 800, c: T.ink, al: 'center', lh: 1.3, bal: true }); }]);
+      if (logoIm) rows.push([SP.brand, () => { const k = Math.min(S.logoH / logoIm.naturalHeight, 600 / logoIm.naturalWidth), w = logoIm.naturalWidth * k, h = logoIm.naturalHeight * k, y = s.y, im = logoIm; s.op(g => { g.imageSmoothingQuality = 'high'; g.drawImage(im, (W - w) / 2, y, w, h); }); s.gap(h); }]); // 로고: 비율을 지켜 가운데에
+      else if (b) rows.push([SP.brand, () => s.text(b, { s: 30, w: 700, c: T.ac, al: 'center', track: 7 })]);
+      if (name) rows.push([SP.name, () => { const n = noEmoji(name).length; s.text(name, { s: n > 26 ? 50 : n > 16 ? 56 : 64, w: 800, c: T.ink, al: 'center', lh: 1.3, bal: true }); }]);
       if (copy) rows.push([0, () => s.text(copy, { s: 36, w: 500, c: T.sub, al: 'center', lh: 1.5, bal: true })]);
-      s.gap(104); rows.forEach(([gap, draw], i) => { draw(); if (i < rows.length - 1) s.gap(gap); }); s.gap(rows.length ? 68 : -104); // 맨 위 여백 104px, 글과 사진 사이 68px
+      s.gap(SP.heroTop); rows.forEach(([gap, draw], i) => { draw(); if (i < rows.length - 1) s.gap(gap); }); s.gap(rows.length ? SP.heroPhoto : -SP.heroTop);
       if (o) { const h = ratio(o, W); s.photo(o.im, o.p, 0, s.y, W, h); s.gap(h); if (o.p.cap) s.gap(20).text(o.p.cap, { s: 28, c: T.sub, al: 'center' }).gap(28); } return s;
     },
     point() {
-      const L = x.points.filter(p => p.t || p.d); if (!L.length) return; const s = new Sec('point', T.alt); head(s, H.point);
-      L.forEach((p, i) => { if (i) s.gap(20); const y0 = s.y, at = s.ops.length, tx = P + 176, mw = W - P - 40 - tx; s.gap(38); if (p.t) s.text(p.t, { s: 36, w: 700, c: T.ink, x: tx, mw, lh: 1.35 }); if (p.d) s.gap(p.t ? 8 : 0).text(p.d, { s: 29, c: T.sub, x: tx, mw }); s.gap(38);
+      const L = x.points.filter(p => p.t || p.d); if (!L.length) return; const s = new Sec('point', T.alt, SP.point); head(s, H.point);
+      L.forEach((p, i) => { if (i) s.gap(SP.card); const y0 = s.y, at = s.ops.length, tx = P + 176, mw = W - P - 40 - tx; s.gap(SP.cardIn); if (p.t) s.text(p.t, { s: 36, w: 700, c: T.ink, x: tx, mw, lh: 1.35 }); if (p.d) s.gap(p.t ? 8 : 0).text(p.d, { s: 29, c: T.sub, x: tx, mw }); s.gap(SP.cardIn);
         const h = Math.max(s.y - y0, 176); s.y = y0 + h; const cy = y0 + h / 2; s.ops.splice(at, 0, g => { g.fillStyle = T.card; g.beginPath(); g.roundRect(P, y0, W - 2 * P, h, 24); g.fill(); g.fillStyle = T.soft; g.beginPath(); g.arc(P + 92, cy, 52, 0, 7); g.fill(); g.save(); g.translate(P + 92 - 30, cy - 30); g.scale(2.5, 2.5); g.strokeStyle = T.ac; g.lineWidth = 1.6; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(ICON[p.i])); g.restore(); });
       }); return s;
     },
     cuts() {
-      const L = ph.slice(1); if (!L.length) return; const s = new Sec('cuts', T.bg); head(s, H.cuts); const G = 16, full = W - 2 * P, half = (full - G) / 2, two = x.cols ? x.cols === 2 : L.length > 2; let i = 0;
+      const L = ph.slice(1); if (!L.length) return; const s = new Sec('cuts', T.bg, SP.cuts); head(s, H.cuts); const G = SP.photo, C = SP.col, full = W - 2 * P, half = (full - C) / 2, two = x.cols ? x.cols === 2 : L.length > 2; let i = 0;
       const cap = (o, x0, w) => o.p.cap && s.gap(14).text(o.p.cap, { s: 27, c: T.sub, x: x0, mw: w });
       const one = o => { const h = ratio(o, full); s.photo(o.im, o.p, P, s.y, full, h, 14); s.gap(h); cap(o, P, full); };
-      if (!two) L.forEach((o, n) => { if (n) s.gap(o.p.cap || L[n - 1].p.cap ? 36 : G); one(o); });
-      else { if (L.length % 2) { one(L[0]); i = 1; } for (; i < L.length; i += 2) { if (i) s.gap(G); const y = s.y; let mx = y; [L[i], L[i + 1]].forEach((o, n) => { s.y = y; const x0 = P + n * (half + G); s.photo(o.im, o.p, x0, y, half, half, 14); s.gap(half); cap(o, x0, half); mx = Math.max(mx, s.y); }); s.y = mx; } }
+      if (!two) L.forEach((o, n) => { if (n) s.gap(o.p.cap || L[n - 1].p.cap ? SP.photoCap : G); one(o); });
+      else { if (L.length % 2) { one(L[0]); i = 1; } for (; i < L.length; i += 2) { if (i) s.gap(L[i - 1].p.cap || L[i - 2]?.p.cap ? SP.photoCap : G); const y = s.y; let mx = y; [L[i], L[i + 1]].forEach((o, n) => { s.y = y; const x0 = P + n * (half + C); s.photo(o.im, o.p, x0, y, half, half, 14); s.gap(half); cap(o, x0, half); mx = Math.max(mx, s.y); }); s.y = mx; } }
       return s;
     },
     spec() {
-      const R = specRows(f); if (!R.some(r => !['상품명', '제조/판매'].includes(r[0]))) return; const s = new Sec('spec', T.bg); head(s, H.spec); const line = (y, c, h) => s.op(g => { g.fillStyle = c; g.fillRect(P, y, W - 2 * P, h); }); line(s.y, T.ink, 3);
-      for (const [a, b] of R) { s.gap(24); const y = s.y; s.text(a, { s: 29, w: 600, c: T.sub, mw: 170 }); s.y = y; s.text(b, { s: 30, c: T.ink, x: P + 190, mw: W - 2 * P - 190 }).gap(24); line(s.y, T.line, 2); } return s;
+      const R = specRows(f); if (!R.some(r => !['상품명', '제조/판매'].includes(r[0]))) return; const s = new Sec('spec', T.bg, SP.spec); head(s, H.spec); const line = (y, c, h) => s.op(g => { g.fillStyle = c; g.fillRect(P, y, W - 2 * P, h); }); line(s.y, T.ink, 3);
+      for (const [a, b] of R) { s.gap(SP.row); const y = s.y; s.text(a, { s: 29, w: 600, c: T.sub, mw: 170 }); s.y = y; s.text(b, { s: 30, c: T.ink, x: P + 190, mw: W - 2 * P - 190 }).gap(SP.row); line(s.y, T.line, 2); } return s;
     },
     notice() {
-      const R = noticeRows(x); if (!R.length) return; const s = new Sec('notice', T.alt); head(s, H.notice);
-      R.forEach((t, i) => { if (i) s.gap(18); const y = s.y; s.op(g => { g.fillStyle = T.ac; g.beginPath(); g.arc(P + 6, y + 22, 5, 0, 7); g.fill(); }); s.text(t, { s: 29, c: T.ink, x: P + 30, mw: W - 2 * P - 30 }); }); return s;
+      const R = noticeRows(x); if (!R.length) return; const s = new Sec('notice', T.alt, SP.noticeTop, SP.noticeBottom); head(s, H.notice);
+      R.forEach((t, i) => { if (i) s.gap(SP.li); const y = s.y; s.op(g => { g.fillStyle = T.ac; g.beginPath(); g.arc(P + 6, y + 22, 5, 0, 7); g.fill(); }); s.text(t, { s: 29, c: T.ink, x: P + 30, mw: W - 2 * P - 30 }); }); return s;
     }
   };
-  for (const b of x.blocks) if (b.on) { const s = K[b.k](), v = out.at(-1); if (!s) continue; if (v && v.bg === s.bg && v.k !== 'hero') { const n = [v, s].filter(q => q.k.startsWith('body')).length; s.trim = [0, 36, 72][n]; } out.push(s.end()); } return out; // 배경이 같은 본문과 이웃하면 위 여백을 줄여 빈칸이 겹치지 않게 함
+  for (const b of x.blocks) if (b.on) { const s = K[b.k](), v = out.at(-1); if (!s) continue; if (v?.k.startsWith('body') && s.k.startsWith('body')) s.trim = SP.bodyJoin; out.push(s.end()); } return out; // 사이에 있던 블록이 비어 본문끼리 붙으면 여백이 두 배가 되지 않게 줄임
 }
 let vT = 0, vN = 0;
 const later = () => { clearTimeout(vT); vT = setTimeout(() => drawView().catch(fail), 160); };
